@@ -1,0 +1,93 @@
+<!-- About: finished work (DONE.md) and the roadmap (ROADMAP.md). Developer Edition only: not compiled into the Public Edition. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.Developer.AboutDeveloperSections"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls">
+    <UserControl.Resources>
+        <Style x:Key="Tick" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}">
+            <Setter Property="FontSize" Value="11"/><Setter Property="Margin" Value="2,3,10,0"/><Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Text" Value="&#xE73E;"/><Setter Property="Foreground" Value="{StaticResource B.Green}"/>
+        </Style>
+    </UserControl.Resources>
+        <!-- Developer Edition only: finished work and the roadmap (docs\private; not in the Public Edition) -->
+    <StackPanel>
+        <!-- finished work, by area (closed by default) -->
+        <Expander Style="{StaticResource CardExpander}" Margin="0,0,0,16" x:Name="Finished">
+            <Expander.Header>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding DoneCount}" Style="{StaticResource T.Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Text="&#xE73E;" FontSize="15" Foreground="{StaticResource B.Muted}" Width="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Finished" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="Everything built and checked so far, by area." Style="{StaticResource T.Muted}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Expander.Header>
+            <ItemsControl ItemsSource="{Binding Done}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <DockPanel Margin="0,12,0,6">
+                                <ContentControl DockPanel.Dock="Right" Content="{Binding Count}" ContentTemplate="{StaticResource PlainBadge}" Focusable="False"/>
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource T.CardTitle}"/>
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,4,0,4">
+                                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource Tick}"/>
+                                            <ContentControl DockPanel.Dock="Right" Content="{Binding Date}" ContentTemplate="{StaticResource PlainBadge}" Focusable="False" VerticalAlignment="Top" Margin="10,0,0,0"
+                                                            Visibility="{Binding HasDate, Converter={StaticResource BoolToVis}}"/>
+                                            <TextBlock Style="{StaticResource T.Body}" TextWrapping="Wrap">
+                                                <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource B.Text}"/><Run Text="{Binding Text, Mode=OneWay}" Foreground="{StaticResource B.Muted}"/>
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Expander>
+
+        <!-- roadmap: open work, most important first -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Roadmap" Style="{StaticResource T.CardTitle}"/>
+                <TextBlock Text="Open work from ROADMAP.md, most important first. Finished work is in DONE.md." Style="{StaticResource T.Muted}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                <ItemsControl ItemsSource="{Binding Roadmap}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <DockPanel Margin="0,14,0,6">
+                                    <ContentControl DockPanel.Dock="Right" Content="{Binding Count}" ContentTemplate="{StaticResource PlainBadge}" Focusable="False"/>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource T.CardTitle}"/>
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,3,0,3">
+                                                <TextBlock x:Name="Mark" DockPanel.Dock="Left" Style="{StaticResource Tick}" Text="&#xE91F;" Foreground="{StaticResource B.Muted}"/>
+                                                <TextBlock Style="{StaticResource T.Body}" TextWrapping="Wrap">
+                                                    <Run x:Name="Head" Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource B.Text}"/><Run Text="{Binding Text, Mode=OneWay}" Foreground="{StaticResource B.Muted}"/>
+                                                </TextBlock>
+                                            </DockPanel>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Done}" Value="True">
+                                                    <Setter TargetName="Mark" Property="Text" Value="&#xE73E;"/><Setter TargetName="Mark" Property="Foreground" Value="{StaticResource B.Green}"/>
+                                                    <Setter TargetName="Head" Property="Foreground" Value="{StaticResource B.Text2}"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding FinishedNote}" Style="{StaticResource T.Muted}" Margin="0,14,0,0"/>
+            </StackPanel>
+        </Border>
+        </StackPanel>
+</UserControl>

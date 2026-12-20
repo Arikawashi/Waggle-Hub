@@ -1,0 +1,377 @@
+<!-- Home page: the control centre. Everything shown comes from HomeViewModel. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls"
+             xmlns:vm="clr-namespace:WaggleHub.ViewModels"
+             xmlns:v="clr-namespace:WaggleHub.Views">
+    <UserControl.Resources>
+        <!-- pre-flight row icon: ok green tick, fail red cross, soft amber warning, info purple i, skip grey -->
+        <Style x:Key="CheckIcon" TargetType="Border">
+            <Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/><Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Margin" Value="0,1,10,0"/><Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Background" Value="{StaticResource B.TintGray}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Gray}"/>
+            <Setter Property="Tag" Value="&#xE738;"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="ok"><Setter Property="Background" Value="{StaticResource B.TintGreen}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Green}"/><Setter Property="Tag" Value="&#xE73E;"/></DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="fail"><Setter Property="Background" Value="{StaticResource B.TintRed}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Red}"/><Setter Property="Tag" Value="&#xE711;"/></DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="soft"><Setter Property="Background" Value="{StaticResource B.TintAmber}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Amber}"/><Setter Property="Tag" Value="&#xE7BA;"/></DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="info"><Setter Property="Background" Value="{StaticResource B.TintPurple}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Blue}"/><Setter Property="Tag" Value="&#xE946;"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- activity icon by kind (same glyphs as $script:LogKinds) -->
+        <Style x:Key="LogIcon" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}">
+            <Setter Property="FontSize" Value="13"/><Setter Property="Width" Value="18"/><Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Text" Value="&#xE946;"/><Setter Property="Foreground" Value="{StaticResource B.Muted}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="error"><Setter Property="Text" Value="&#xEA39;"/><Setter Property="Foreground" Value="{StaticResource B.Red}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="warn"><Setter Property="Text" Value="&#xE7BA;"/><Setter Property="Foreground" Value="{StaticResource B.Amber}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="ok"><Setter Property="Text" Value="&#xE73E;"/><Setter Property="Foreground" Value="{StaticResource B.Green}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="session"><Setter Property="Text" Value="&#xE7C1;"/><Setter Property="Foreground" Value="{StaticResource B.Purple}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Detail" TargetType="TextBlock" BasedOn="{StaticResource T.Body}">
+            <Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="TextWrapping" Value="NoWrap"/>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- header -->
+        <StackPanel Margin="0,0,0,24">
+            <TextBlock Text="Home" Style="{StaticResource T.PageTitle}"/>
+            <TextBlock Text="What the macro is doing right now, and how this session is going." Style="{StaticResource T.Muted}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- first-time setup (until Done) -->
+        <Border x:Name="SetupCard" Style="{StaticResource Card}" DataContext="{Binding Setup}" Visibility="{Binding Show, Converter={StaticResource BoolToVis}}" BorderBrush="{StaticResource B.Gold}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Primary}" Content="Done" VerticalAlignment="Top" Command="{Binding DoneCommand}"/>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Text="&#xE82F;" FontSize="16" Foreground="{StaticResource B.Gold}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                    <StackPanel><TextBlock Text="First-time setup" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="Four things to get right before the first run. Hive slot and speed are saved with Save. Press Done when all four are set; this card then hides (Settings can show it again)." Style="{StaticResource T.Muted}" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel>
+                <c:SettingRow Label="1. Your hive slot" Help="Slot 1 is next to the red cannon and ramp. It must be your own hive in the server you play in.">
+                    <c:Segmented x:Name="SetupHive" Choices="1|2|3|4|5|6" Value="{c:Setting Settings, HiveSlot}"/>
+                </c:SettingRow>
+                <c:SettingRow Label="2. Movement speed" Help="Your Movespeed with no speed buffs. Read it from the game (opens Settings in the game for a few seconds), then press Use.">
+                    <StackPanel Orientation="Horizontal" DataContext="{Binding Speed}">
+                        <TextBlock Text="{Binding SpeedText}" Style="{StaticResource T.Muted}" VerticalAlignment="Center" Margin="0,0,10,0" TextWrapping="Wrap" MaxWidth="200"/>
+                        <Button Style="{StaticResource Btn.Secondary}" Height="28" Margin="0,0,6,0" Content="{Binding UseText}" Command="{Binding UseSpeedCommand}" Visibility="{Binding SpeedUseVisible, Converter={StaticResource BoolToVis}}"/>
+                        <Button Style="{StaticResource Btn.Ghost}" Height="28" Margin="0,0,8,0" Command="{Binding ReadSpeedCommand}">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE7B3;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Read"/></StackPanel>
+                        </Button>
+                        <c:NumberBox Min="1" Max="100" Step="0.1" BoxWidth="70" Value="{c:Setting Settings, MoveSpeedNum}"/>
+                    </StackPanel>
+                </c:SettingRow>
+                <c:SettingRow Label="3. Keys" Help="{Binding KeysText}" Stacked="True"/>
+                <c:SettingRow Label="4. Roblox's settings and language" Stacked="True">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Ghost}" Height="28" Margin="10,0,0,0" Content="Check again" Command="{Binding CheckRobloxCommand}" VerticalAlignment="Top"/>
+                            <c:Banner Margin="0" Kind="{Binding RobloxKind}" Text="{Binding RobloxText}"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding RobloxProblems}" Margin="8,6,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Fix, StringFormat=• {0}}" Style="{StaticResource T.Body}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Also set Roblox's language to English: the macro reads English words in the game. That one can't be checked from here." Style="{StaticResource T.Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </c:SettingRow>
+            </StackPanel>
+        </Border>
+
+        <!-- status: what the macro is doing (big), the session at a glance (medium), the session numbers (small) -->
+        <Border Style="{StaticResource Card}" Padding="20,18,20,16">
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                        <ContentControl VerticalAlignment="Center" Margin="0,0,10,0" Content="{Binding AutoStop}" ContentTemplate="{StaticResource PlainBadge}" Focusable="False" ToolTip="Set on the Tools page."/>
+                        <Button Style="{StaticResource Btn.Ghost}" Height="30" Command="{Binding DataContext.RestartEngineCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                ToolTip="Closes and reopens the hidden macro engine so it reloads every setting. Not available while the macro runs." ToolTipService.ShowOnDisabled="True">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE72C;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Restart engine"/></StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="10" Height="10" Style="{StaticResource StateDot}" Tag="{Binding StateKind}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding StateTitle}" Style="{StaticResource T.Section}" FontSize="20"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding TaskText}" Margin="20,4,0,0" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource T.Body}">
+                                    <Setter Property="Foreground" Value="{StaticResource B.Text2}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StateKind}" Value="error"><Setter Property="Foreground" Value="{StaticResource B.Red}"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <WrapPanel Margin="20,10,0,0">
+                            <ContentControl Content="{Binding EngineChip}" ContentTemplate="{StaticResource DotBadge}" Focusable="False"/>
+                            <ContentControl Content="{Binding RobloxChip}" ContentTemplate="{StaticResource DotBadge}" Focusable="False"/>
+                            <ContentControl Content="{Binding ScreenChip}" ContentTemplate="{StaticResource DotBadge}" Focusable="False"/>
+                            <ContentControl Content="{Binding ReadyChip}" ContentTemplate="{StaticResource DotBadge}" Focusable="False"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </DockPanel>
+                <Border Height="1" Background="{StaticResource B.Border}" Margin="0,16,0,14"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.15*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="0.7*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="{Binding RuntimeLabel}" Style="{StaticResource T.Label}"/>
+                        <TextBlock Text="{Binding Runtime}" Style="{StaticResource T.Stat}" FontSize="24" ToolTip="{Binding RuntimeTip}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0"><TextBlock Text="Field" Style="{StaticResource T.Label}"/><TextBlock Text="{Binding Field}" Style="{StaticResource Detail}"/></StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,12,0"><TextBlock Text="Pattern" Style="{StaticResource T.Label}"/><TextBlock Text="{Binding Pattern}" Style="{StaticResource Detail}"/></StackPanel>
+                    <StackPanel Grid.Column="3" Margin="0,0,12,0">
+                        <TextBlock Text="Time left in field" Style="{StaticResource T.Label}"/><TextBlock Text="{Binding TimeLeft}" Style="{StaticResource Detail}"/>
+                        <ProgressBar Style="{StaticResource Progress}" Maximum="1" Value="{Binding TimeLeftUsed, Mode=OneWay}" Margin="0,6,0,0" MaxWidth="180" HorizontalAlignment="Stretch"
+                                     Visibility="{Binding TimeLeftVisible, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4"><TextBlock Text="Hive" Style="{StaticResource T.Label}"/><TextBlock Text="{Binding Hive}" Style="{StaticResource Detail}"/></StackPanel>
+                </Grid>
+                <!-- this session's numbers, counted by the engine while the macro runs -->
+                <Border Background="{StaticResource B.Bg}" CornerRadius="8" Padding="14,8,14,10" Margin="0,14,0,0">
+                    <StackPanel>
+                    <TextBlock Text="{Binding SessionLabel}" Style="{StaticResource T.Muted}" FontSize="11" Margin="0,0,0,4"/>
+                    <c:ResponsiveGrid Wide="6" Narrow="3" Breakpoint="620">
+                        <StackPanel Margin="0,2,10,2"><TextBlock Text="Gathering" Style="{StaticResource T.Label}" FontSize="12"/><TextBlock Text="{Binding StatGather}" Style="{StaticResource T.Body}" FontWeight="SemiBold" FontFamily="{StaticResource F.Mono}"/></StackPanel>
+                        <StackPanel Margin="0,2,10,2"><TextBlock Text="Converting" Style="{StaticResource T.Label}" FontSize="12"/><TextBlock Text="{Binding StatConvert}" Style="{StaticResource T.Body}" FontWeight="SemiBold" FontFamily="{StaticResource F.Mono}"/></StackPanel>
+                        <StackPanel Margin="0,2,10,2"><TextBlock Text="Quests" Style="{StaticResource T.Label}" FontSize="12"/><TextBlock Text="{Binding StatQuests}" Style="{StaticResource T.Body}" FontWeight="SemiBold"/></StackPanel>
+                        <StackPanel Margin="0,2,10,2"><TextBlock Text="Bugs / bosses" Style="{StaticResource T.Label}" FontSize="12"/><TextBlock Text="{Binding StatKills}" Style="{StaticResource T.Body}" FontWeight="SemiBold"/></StackPanel>
+                        <StackPanel Margin="0,2,10,2"><TextBlock Text="Planters" Style="{StaticResource T.Label}" FontSize="12"/><TextBlock Text="{Binding StatPlanters}" Style="{StaticResource T.Body}" FontWeight="SemiBold"/></StackPanel>
+                        <StackPanel Margin="0,2,10,2"><TextBlock Text="Disconnects" Style="{StaticResource T.Label}" FontSize="12"/><TextBlock Text="{Binding StatDisconnects}" Style="{StaticResource T.Body}" FontWeight="SemiBold"/></StackPanel>
+                    </c:ResponsiveGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- quick settings: the same settings as Gather and Movement (same keys, same unsaved changes) -->
+        <Border Style="{StaticResource Card}" DataContext="{Binding Quick}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <c:Segmented x:Name="QuickSlot" DockPanel.Dock="Right" VerticalAlignment="Center" Choices="Field 1=1|Field 2=2|Field 3=3" Value="{Binding Slot, Mode=TwoWay}"
+                                 IsEnabled="{Binding DataContext.Locked, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Not}}"
+                                 ToolTip="Which field the rows below change. The macro gathers field 1, then 2, then 3, then starts again; None skips a field."/>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Text="&#xE713;" FontSize="14" Foreground="{StaticResource B.Muted}" Margin="0,1,8,0" VerticalAlignment="Top"/>
+                    <StackPanel><TextBlock Text="Quick settings" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="Shared with the Gather and Movement pages. Changes wait for Save." Style="{StaticResource T.Muted}" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel>
+                <c:Banner Kind="info" Margin="0,0,0,10" Text="Locked while the macro runs. Stop the macro to change these."
+                          Visibility="{Binding DataContext.Locked, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+                <StackPanel x:Name="QuickBody" Opacity="{Binding DataContext.Locked, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource LockDim}}" IsEnabled="{Binding DataContext.Locked, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Not}}">
+                    <!-- preset picker: built-in presets (recommended first) and saved slots; the cards and the three slots are on Gather -->
+                    <Border x:Name="QuickPresets" DataContext="{Binding PresetCards}" Background="{StaticResource B.Elevated}" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource Btn.Primary}" Height="32" Command="{Binding ApplyPickedCommand}" ToolTip="Loads the preset as unsaved changes. Nothing changes until you save.">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE896;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Apply"/></StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Btn.Ghost}" Height="32" Margin="6,0,0,0" ToolTip="All presets with details, and your three free slots"
+                                        Command="{Binding DataContext.Quick.GoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="Gather">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A7;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Manage"/></StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Text="&#xE728;" FontSize="16" Foreground="{StaticResource B.Gold}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <ComboBox x:Name="QuickPresetPick" Style="{StaticResource Combo}" HorizontalAlignment="Left" MinWidth="260" ItemsSource="{Binding Choosable}" SelectedItem="{Binding Picked, Mode=TwoWay}"
+                                          AutomationProperties.Name="Preset">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Style="{StaticResource T.Muted}" Margin="2,6,0,0" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding Picked.Preview.Field, Mode=OneWay}" Foreground="{StaticResource B.Text}"/><Run Text="  ·  "/><Run Text="{Binding Picked.Summary, Mode=OneWay}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <!-- the field being edited, then the hive, the stop timer and profiles: two columns on a wide window -->
+                    <c:ResponsiveGrid Wide="2" Narrow="1" Breakpoint="700">
+                        <c:SettingRow Label="Field" Margin="0,0,20,0" DataContext="{Binding Current}"><c:Dropdown Width="170" Choices="{Binding NameChoices}" Value="{Binding Name.Value, Mode=TwoWay}"/></c:SettingRow>
+                        <c:SettingRow Label="Pattern" DataContext="{Binding Current}"><c:Dropdown Width="170" Choices="{Binding DataContext.Quick.PatternChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{Binding Pattern.Value, Mode=TwoWay}"/></c:SettingRow>
+                        <c:SettingRow Label="Gather time (min)" Margin="0,0,20,0" DataContext="{Binding Current}"><c:NumberBox Min="1" Max="999" Step="1" Value="{Binding Mins.Value, Mode=TwoWay}"/></c:SettingRow>
+                        <c:SettingRow Label="Go home at bag (%)" DataContext="{Binding Current}"><c:NumberBox Min="0" Max="100" Step="5" Value="{Binding Pack.Value, Mode=TwoWay}"/></c:SettingRow>
+                        <c:SettingRow Label="Return by" Margin="0,0,20,0" DataContext="{Binding Current}" ToolTip="Walk is recommended."><c:Segmented Choices="Walk|Reset" Value="{Binding Return.Value, Mode=TwoWay}"/></c:SettingRow>
+                        <c:SettingRow Label="Hive slot" ToolTip="Slot 1 is next to the red cannon. Must be your own hive."><c:Segmented Choices="1|2|3|4|5|6" Value="{c:Setting Settings, HiveSlot}"/></c:SettingRow>
+                        <c:SettingRow Label="Stop after" Margin="0,0,20,0" ToolTip="Counts from when the macro was started. Saved at once (a Waggle Hub preference, not an engine setting).">
+                            <c:Dropdown x:Name="QuickStop" Width="150" Choices="{x:Static vm:QuickSettingsViewModel.StopChoices}" Value="{Binding StopAfter, Mode=TwoWay}"/>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Profile" ToolTip="{Binding SetupHelp}">
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox x:Name="QuickSetup" Style="{StaticResource Combo}" Width="160" ItemsSource="{Binding SetupItems}" SelectedItem="{Binding Selected}" DisplayMemberPath="Label" IsEnabled="{Binding HasProfiles}"/>
+                                <Button Style="{StaticResource Btn.Secondary}" Margin="6,0,0,0" ToolTip="Loads it as unsaved changes. Nothing changes until you save." Command="{Binding LoadCommand}" IsEnabled="{Binding HasProfiles}" Content="Load"/>
+                            </StackPanel>
+                        </c:SettingRow>
+                    </c:ResponsiveGrid>
+                    <DockPanel Margin="0,6,0,0">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Style="{StaticResource Btn.Ghost}" Height="30" Command="{Binding GoCommand}" CommandParameter="Gather">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A7;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Gather"/></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource Btn.Ghost}" Height="30" Margin="6,0,0,0" Command="{Binding GoCommand}" CommandParameter="Movement">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A7;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Movement"/></StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <Expander Style="{StaticResource InlineExpander}" Header="Movement speed and key delay">
+                            <c:ResponsiveGrid Wide="2" Narrow="1" Breakpoint="560">
+                                <c:SettingRow Label="Movement speed" Margin="0,0,20,0" ToolTip="Your Movespeed in the game without speed buffs. It must match exactly."><c:NumberBox Min="1" Max="100" Step="0.1" BoxWidth="70" Value="{c:Setting Settings, MoveSpeedNum}"/></c:SettingRow>
+                                <c:SettingRow Label="Key delay (ms)" ToolTip="Extra wait between key presses. Raise it on a slow PC."><c:NumberBox Min="0" Max="500" Step="5" Value="{c:Setting Settings, KeyDelay}"/></c:SettingRow>
+                            </c:ResponsiveGrid>
+                        </Expander>
+                    </DockPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- live game view + pre-flight: one grid row, so both cards always have the same height -->
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.45*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Margin="0,0,8,16">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <ContentControl DockPanel.Dock="Right" Content="{Binding LiveBadge}" ContentTemplate="{StaticResource DotBadge}" Focusable="False" Margin="0,0,-8,0"/>
+                        <TextBlock Text="Live game view" Style="{StaticResource T.CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Border CornerRadius="6" Background="{StaticResource B.Input}" BorderBrush="{StaticResource B.Border}" BorderThickness="1" ClipToBounds="True" MinHeight="200">
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers><DataTrigger Binding="{Binding HasLive}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="&#xE7F4;" Style="{StaticResource T.Icon}" FontSize="22" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding LiveText}" Style="{StaticResource T.Muted}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <Image Source="{Binding LiveImage}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.Style>
+                                    <Style TargetType="Image">
+                                        <Style.Triggers><DataTrigger Binding="{Binding LiveUnverified}" Value="True"><Setter Property="Opacity" Value="0.3"/></DataTrigger></Style.Triggers>
+                                    </Style>
+                                </Image.Style>
+                            </Image>
+                            <Border VerticalAlignment="Bottom" Margin="10" Padding="10,6" CornerRadius="6" Background="#CC14121B"
+                                    Visibility="{Binding LiveUnverified, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding LiveNote}" Style="{StaticResource T.Body}" FontSize="12"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Content="&#xE72C;" ToolTip="Check again now" Command="{Binding RecheckCommand}"/>
+                        <TextBlock Text="Pre-flight check" Style="{StaticResource T.CardTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Checks}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4" Background="Transparent" ToolTip="{Binding ToolTip}" ToolTipService.ShowDuration="30000">
+                                    <Border Style="{StaticResource CheckIcon}" DockPanel.Dock="Left">
+                                        <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" FontFamily="{StaticResource F.Icon}" FontSize="9"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource T.Body}">
+                                            <Run Text="{Binding Name, Mode=OneWay}"/><Run Text="   "/><Run Text="{Binding Note, Mode=OneWay}" Foreground="{StaticResource B.Muted}" FontSize="12"/>
+                                        </TextBlock>
+                                        <StackPanel Visibility="{Binding ShowDetail, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource T.Muted}"/>
+                                            <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding HasFix, Converter={StaticResource BoolToVis}}">
+                                                <Run Text="Fix: " Foreground="{StaticResource B.Gold}" FontWeight="SemiBold"/><Run Text="{Binding Fix, Mode=OneWay}" Foreground="{StaticResource B.Text2}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource Btn.Ghost}" Margin="0,8,0,0" HorizontalAlignment="Left" Height="28" Command="{Binding BringRobloxCommand}"
+                            Visibility="{Binding RobloxOpen, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource F.Icon}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Bring Roblox to front" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- honey earned -->
+        <Border Style="{StaticResource Card}" DataContext="{Binding Honey}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Modes}" VerticalAlignment="Center" Focusable="False">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,0,0,0" ToolTipService.ShowOnDisabled="True" ToolTip="{Binding Tip}">
+                                    <Button Style="{StaticResource Btn.Secondary}" Height="28" MinWidth="0" Padding="10,0" Content="{Binding Label}" IsEnabled="{Binding Enabled}"
+                                            Visibility="{Binding On, Converter={StaticResource BoolToVis}}" Command="{Binding DataContext.PickCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Key}"/>
+                                    <Button Style="{StaticResource Btn.Ghost}" Height="28" MinWidth="0" Padding="10,0" Content="{Binding Label}" IsEnabled="{Binding Enabled}"
+                                            Visibility="{Binding On, Converter={StaticResource NotVis}}" Command="{Binding DataContext.PickCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Key}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel><TextBlock Text="Honey earned" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="From the honey total the engine reads every 5 minutes while the macro runs." Style="{StaticResource T.Muted}" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel>
+                <Grid Height="190" Margin="0,6,0,0">
+                    <c:HoneyChart x:Name="HoneyChart" Chart="{Binding}"/>
+                    <TextBlock Text="{Binding Empty}" Style="{StaticResource T.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420"
+                               Visibility="{Binding HasEmpty, Converter={StaticResource BoolToVis}}"/>
+                </Grid>
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource T.Muted}" Margin="0,6,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- activity -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="All" Style="{StaticResource Btn.Ghost}" Height="26" Margin="0,0,4,0" Command="{Binding FilterCommand}" CommandParameter="All"/>
+                        <Button Content="Problems" Style="{StaticResource Btn.Ghost}" Height="26" Command="{Binding FilterCommand}" CommandParameter="Problems"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Activity" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Style="{StaticResource T.Muted}"><Run Text="Newest first · showing: "/><Run Text="{Binding Filter, Mode=OneWay}"/></TextBlock>
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Activity}" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource RowHover}" Padding="8,5">
+                                <DockPanel>
+                                    <TextBlock Style="{StaticResource LogIcon}"/>
+                                    <TextBlock Text="{Binding Time}" FontFamily="{StaticResource F.Mono}" FontSize="12" Foreground="{StaticResource B.Muted}" Width="64" VerticalAlignment="Center"/>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource BadgeBox}" Visibility="{Binding Repeated, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding RepeatText}" FontSize="11" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Text}" Style="{StaticResource T.Body}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Style="{StaticResource Btn.Ghost}" Height="28" Margin="0,6,0,0" HorizontalAlignment="Left" Content="{Binding ActivityMoreText}"
+                        Command="{Binding ToggleActivityCommand}" Visibility="{Binding ActivityHasMore, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

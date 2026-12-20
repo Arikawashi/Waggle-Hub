@@ -1,0 +1,78 @@
+<!--
+  Waggle Hub, the hub window (C# and WPF). The engine stays AutoHotkey v2 in engine\.
+  Built with the .NET 10 SDK (modern C#), runs on .NET Framework 4.8, which is part of Windows,
+  so players install nothing:  hub\build.ps1  (puts the program in app\)
+  The theme (colours, text styles, control templates) is Themes\Theme.xaml.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>WaggleHub.Hub</AssemblyName>
+    <RootNamespace>WaggleHub</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputPath>bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    Editions. Developer (the default): everything, including the self-test, the picture and timing switches and the
+    roadmap / finished-work views on About. Public (hub\build.ps1 -Edition Public, used by the release builder): those are
+    not compiled in at all, the build is deterministic, and no debug symbols or local paths go into the program.
+  -->
+  <PropertyGroup>
+    <Edition Condition="'$(Edition)' == ''">Developer</Edition>
+    <WaggleVersionFile>$(MSBuildThisFileDirectory)..\config\version.json</WaggleVersionFile>
+    <WaggleVersionJson>$([System.IO.File]::ReadAllText('$(WaggleVersionFile)'))</WaggleVersionJson>
+    <WaggleVersion>$([System.Text.RegularExpressions.Regex]::Match($(WaggleVersionJson), '"version"\s*:\s*"([^"]+)"').Groups[1].Value)</WaggleVersion>
+    <WaggleEngineVersion>$([System.Text.RegularExpressions.Regex]::Match($(WaggleVersionJson), '"engineVersion"\s*:\s*"([^"]+)"').Groups[1].Value)</WaggleEngineVersion>
+    <WaggleChannel>$([System.Text.RegularExpressions.Regex]::Match($(WaggleVersionJson), '"channel"\s*:\s*"([^"]+)"').Groups[1].Value)</WaggleChannel>
+    <WaggleLabel>$([System.Text.RegularExpressions.Regex]::Match($(WaggleVersionJson), '"label"\s*:\s*"([^"]+)"').Groups[1].Value)</WaggleLabel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Edition)' == 'Public'">
+    <DefineConstants>$(DefineConstants);PUBLIC</DefineConstants>
+    <OutputPath>bin\Public\</OutputPath>
+    <IntermediateOutputPath>obj\Public\</IntermediateOutputPath>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=WaggleHub</PathMap>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Edition)' != 'Public'">
+    <DefineConstants>$(DefineConstants);DEVELOPER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Edition)' == 'Public'">
+    <Compile Remove="Infrastructure\SelfTest*.cs;Infrastructure\Diagnostics.cs;Services\ProjectDocs.cs;Views\Developer\**\*.cs" />
+    <Page Remove="Views\Developer\**\*.xaml" />
+  </ItemGroup>
+
+  <!-- the version from config\version.json, compiled in (BuildInfo) and stamped on the program file -->
+  <Target Name="WaggleBuildInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <WaggleBuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</WaggleBuildInfoFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(WaggleBuildInfoFile)" Overwrite="true" WriteOnlyWhenDifferent="true" Lines="// Made by the build from config\version.json. Do not edit.;using System.Reflection%3B;[assembly: AssemblyVersion(&quot;$(WaggleVersion).0&quot;)];[assembly: AssemblyFileVersion(&quot;$(WaggleVersion).0&quot;)];[assembly: AssemblyInformationalVersion(&quot;$(WaggleLabel) ($(Edition))&quot;)];namespace WaggleHub { static class BuildInfo { public const string Version = &quot;$(WaggleVersion)&quot;%3B public const string EngineVersion = &quot;$(WaggleEngineVersion)&quot;%3B public const string Channel = &quot;$(WaggleChannel)&quot;%3B public const string Label = &quot;$(WaggleLabel)&quot;%3B public const string Edition = &quot;$(Edition)&quot;%3B } }" />
+    <ItemGroup>
+      <Compile Include="$(WaggleBuildInfoFile)" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\assets\icon.png" Link="Assets\icon.png" />
+    <!-- the theme's text too: read again at start-up with Motion Reduced or Off (Services\ThemeMotion.cs) -->
+    <EmbeddedResource Include="Themes\Theme.xaml" LogicalName="WaggleHub.Themes.Theme.xaml" />
+  </ItemGroup>
+</Project>

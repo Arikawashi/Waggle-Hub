@@ -1,0 +1,126 @@
+<!-- Shared pieces for the C# hub: which view shows which page, badges, status dots. Copyright (C) Arikawashi. GPL-3.0. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:WaggleHub.ViewModels"
+                    xmlns:v="clr-namespace:WaggleHub.Views"
+                    xmlns:c="clr-namespace:WaggleHub.Controls">
+
+    <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    <c:NotVisConverter x:Key="NotVis"/>
+    <c:OnOffConverter x:Key="OnOff"/>
+    <c:NotConverter x:Key="Not"/>
+    <c:LockDimConverter x:Key="LockDim"/>
+
+    <!-- pages: a view model shown in the page area picks its view here (MVVM: no page code knows about the window) -->
+    <DataTemplate DataType="{x:Type vm:HomeViewModel}"><v:HomeView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:AboutViewModel}"><v:AboutView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:DiscordViewModel}"><v:DiscordView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MovementViewModel}"><v:MovementView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BoostViewModel}"><v:BoostView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:QuestsViewModel}"><v:QuestsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:TasksViewModel}"><v:TasksView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:GatherViewModel}"><v:GatherView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ToolsViewModel}"><v:ToolsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}"><v:PlaceholderView/></DataTemplate>
+
+    <!-- badge -->
+    <Style x:Key="BadgeBox" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="8,2,8,3"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Background" Value="#2A2236"/>
+        <Setter Property="TextElement.Foreground" Value="{StaticResource B.Text2}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Kind}" Value="ok"><Setter Property="Background" Value="{StaticResource B.TintGreen}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Green}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="warn"><Setter Property="Background" Value="{StaticResource B.TintAmber}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Gold}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="err"><Setter Property="Background" Value="{StaticResource B.TintRed}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Red}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="info"><Setter Property="Background" Value="{StaticResource B.TintPurple}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Blue}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="gold"><Setter Property="Background" Value="{StaticResource B.TintAmber}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Gold}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="purple"><Setter Property="Background" Value="{StaticResource B.TintPurple}"/><Setter Property="TextElement.Foreground" Value="{StaticResource B.Blue}"/></DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <DataTemplate x:Key="DotBadge" DataType="{x:Type vm:Badge}">
+        <Border Style="{StaticResource BadgeBox}" Margin="0,0,8,4">
+            <StackPanel Orientation="Horizontal">
+                <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                         Fill="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"/>
+                <TextBlock Text="{Binding Text}" FontSize="11" FontWeight="SemiBold"/>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="PlainBadge" DataType="{x:Type vm:Badge}">
+        <Border Style="{StaticResource BadgeBox}">
+            <TextBlock Text="{Binding Text}" FontSize="11" FontWeight="SemiBold"/>
+        </Border>
+    </DataTemplate>
+
+    <!-- state dot colour: running green, paused gold, ready purple, not ready amber, error red, off grey -->
+    <Style x:Key="StateDot" TargetType="Ellipse">
+        <Setter Property="Fill" Value="{StaticResource B.Gray}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="running"><Setter Property="Fill" Value="{StaticResource B.Green}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="paused"><Setter Property="Fill" Value="{StaticResource B.Amber}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="ready"><Setter Property="Fill" Value="{StaticResource B.Purple}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="notready"><Setter Property="Fill" Value="{StaticResource B.Amber}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="error"><Setter Property="Fill" Value="{StaticResource B.Red}"/></DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ===================== shared setting controls (Controls\*.cs) ===================== -->
+    <!-- row: name and help on the left, control on the right; Stacked puts the control underneath (New-Row) -->
+    <Style TargetType="c:SettingRow">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Padding" Value="0,5"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:SettingRow">
+                    <Border Padding="{TemplateBinding Padding}" MinHeight="{TemplateBinding MinHeight}" Background="{TemplateBinding Background}" CornerRadius="6">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="cc" Width="Auto"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <StackPanel x:Name="lbl" VerticalAlignment="Center" Margin="0,0,20,0">
+                                <TextBlock Text="{TemplateBinding Label}" Style="{StaticResource T.Setting}"/>
+                                <TextBlock x:Name="help" Text="{TemplateBinding Help}" Style="{StaticResource T.Muted}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <ContentPresenter x:Name="ctl" Grid.Column="1" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Help" Value="{x:Null}"><Setter TargetName="help" Property="Visibility" Value="Collapsed"/></Trigger>
+                        <Trigger Property="Help" Value=""><Setter TargetName="help" Property="Visibility" Value="Collapsed"/></Trigger>
+                        <Trigger Property="Stacked" Value="True">
+                            <Setter TargetName="ctl" Property="Grid.Column" Value="0"/>
+                            <Setter TargetName="ctl" Property="Grid.Row" Value="1"/>
+                            <Setter TargetName="ctl" Property="Margin" Value="0,6,0,0"/>
+                            <Setter TargetName="ctl" Property="HorizontalAlignment" Value="Left"/>
+                            <Setter TargetName="lbl" Property="Margin" Value="0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- number box: - [ value ] + (New-Number) -->
+    <Style TargetType="c:NumberBox">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:NumberBox">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="PART_Minus" Style="{StaticResource Btn.Icon}" Content="&#xE738;"/>
+                        <TextBox x:Name="PART_Box" Style="{StaticResource Input}" Width="{TemplateBinding BoxWidth}" TextAlignment="Center" Margin="6,0"/>
+                        <Button x:Name="PART_Plus" Style="{StaticResource Btn.Icon}" Content="&#xE710;"/>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- toggle switch and chip are plain CheckBoxes with the theme's Switch / Chip styles -->
+    <Style x:Key="Toggle" TargetType="CheckBox" BasedOn="{StaticResource Switch}"/>
+</ResourceDictionary>

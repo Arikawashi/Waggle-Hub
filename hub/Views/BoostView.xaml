@@ -1,0 +1,110 @@
+<!-- Boost page. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.BoostView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls"
+             xmlns:vm="clr-namespace:WaggleHub.ViewModels">
+    <StackPanel>
+        <StackPanel Margin="0,0,0,24">
+            <TextBlock Text="Boost" Style="{StaticResource T.PageTitle}"/>
+            <TextBlock Text="Field boosters and their timing, then hotbar items and automatic boosts." Style="{StaticResource T.Muted}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+        <Border x:Name="BoostHint" Style="{StaticResource Card}" Visibility="{Binding NothingBoosts, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Secondary}" VerticalAlignment="Center" Margin="16,0,0,0" Command="{Binding UseBoosterCommand}">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE945;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="{Binding UseBoosterText}"/></StackPanel>
+                </Button>
+                <c:Banner Kind="info" Margin="0" Text="{Binding BoostHint}"/>
+            </DockPanel>
+        </Border>
+        <c:TwoColumn Breakpoint="840">
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Field boosters" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="Used in this order before gathering." Style="{StaticResource T.Muted}" Margin="0,0,0,10"/>
+                        <c:ResponsiveGrid Wide="3" Narrow="1" Breakpoint="330" Margin="0,0,-8,4">
+                            <c:SettingRow Label="Booster 1" Stacked="True" Margin="0,0,8,0"><c:Dropdown Width="128" HorizontalAlignment="Left" Choices="None|Blue|Red|Mountain" Value="{c:Setting Boost, FieldBooster1}"/></c:SettingRow>
+                            <c:SettingRow Label="Booster 2" Stacked="True" Margin="0,0,8,0"><c:Dropdown Width="128" HorizontalAlignment="Left" Choices="None|Blue|Red|Mountain" Value="{c:Setting Boost, FieldBooster2}"/></c:SettingRow>
+                            <c:SettingRow Label="Booster 3" Stacked="True" Margin="0,0,8,0"><c:Dropdown Width="128" HorizontalAlignment="Left" Choices="None|Blue|Red|Mountain" Value="{c:Setting Boost, FieldBooster3}"/></c:SettingRow>
+                        </c:ResponsiveGrid>
+                        <c:SettingRow Label="Minutes between boosters"><c:NumberBox Min="0" Max="60" Step="1" Value="{c:Setting Boost, FieldBoosterMins}"/></c:SettingRow>
+                        <c:SettingRow Label="Booster stacks"><c:NumberBox Min="0" Max="10" Step="1" Value="{c:Setting Boost, FieldBoostStacks}"/></c:SettingRow>
+                        <Border BorderBrush="{StaticResource B.Border}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,10,0,0">
+                            <StackPanel>
+                                <c:SettingRow Label="Boost chaser" Help="Go gather in a field after it gets boosted, if it is one of these."><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Boost, BoostChaserCheck, Toggle=True}"/></c:SettingRow>
+                            <ItemsControl x:Name="Chaser" ItemsSource="{Binding ChaserChips}" Focusable="False">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate><DataTemplate><CheckBox Style="{StaticResource Chip}" Content="{Binding Label}" IsChecked="{Binding Setting.Value, Converter={StaticResource OnOff}}"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <c:SettingRow Label="Auto field boost" Help="Dice, glitter or the field booster on your gathering field."><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Boost, AutoFieldBoostActive, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="Refresh every (minutes)"><c:NumberBox Min="1" Max="60" Step="0.5" Value="{c:Setting Boost, AutoFieldBoostRefresh}"/></c:SettingRow>
+                        <Grid HorizontalAlignment="Right" Margin="0,8,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="90"/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Use" Style="{StaticResource T.Muted}" FontWeight="SemiBold"/><TextBlock Grid.Column="1" Text="Hotbar slot" Style="{StaticResource T.Muted}" FontWeight="SemiBold"/><TextBlock Grid.Column="2" Text="Limit uses" Style="{StaticResource T.Muted}" FontWeight="SemiBold"/>
+                        </Grid>
+                        <c:SettingRow Label="Dice"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="90"/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions><CheckBox Style="{StaticResource Toggle}" VerticalAlignment="Center" IsChecked="{c:Setting Boost, AFBDiceEnable, Toggle=True}"/><c:Dropdown Grid.Column="1" Width="80" HorizontalAlignment="Left" Choices="{x:Static vm:BoostViewModel.Slots}" Value="{c:Setting Boost, AFBDiceHotbar}"/><StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Boost, AFBDiceLimitEnable, Toggle=True}"/><c:NumberBox Margin="8,0,0,0" Min="1" Max="999" Step="1" Value="{c:Setting Boost, AFBDiceLimit}"/></StackPanel></Grid></c:SettingRow>
+                        <c:SettingRow Label="Glitter"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="90"/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions><CheckBox Style="{StaticResource Toggle}" VerticalAlignment="Center" IsChecked="{c:Setting Boost, AFBGlitterEnable, Toggle=True}"/><c:Dropdown Grid.Column="1" Width="80" HorizontalAlignment="Left" Choices="{x:Static vm:BoostViewModel.Slots}" Value="{c:Setting Boost, AFBGlitterHotbar}"/><StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Boost, AFBGlitterLimitEnable, Toggle=True}"/><c:NumberBox Margin="8,0,0,0" Min="1" Max="999" Step="1" Value="{c:Setting Boost, AFBGlitterLimit}"/></StackPanel></Grid></c:SettingRow>
+                        <c:SettingRow Label="Booster" Help="Your field booster."><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="90"/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions><CheckBox Style="{StaticResource Toggle}" VerticalAlignment="Center" IsChecked="{c:Setting Boost, AFBFieldEnable, Toggle=True}"/></Grid></c:SettingRow>
+                        <c:SettingRow Label="Stop after (hours)"><StackPanel Orientation="Horizontal"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Boost, AFBHoursLimitEnable, Toggle=True}"/><c:NumberBox Margin="8,0,0,0" Min="0.01" Max="99" Step="0.5" Value="{c:Setting Boost, AFBHoursLimit}"/></StackPanel></c:SettingRow>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <c:SettingRow Label="Sticker stack" Help="{Binding StickerLastUsed}"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Boost, StickerStackCheck, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="Use"><c:Dropdown Width="170" Choices="Tickets|Sticker|Sticker+Tickets" Value="{c:Setting Boost, StickerStackItem}"/></c:SettingRow>
+                        <c:SettingRow Label="Also use">
+                            <WrapPanel>
+                                <CheckBox Style="{StaticResource Chip}" Content="Hive skins" IsChecked="{c:Setting Boost, StickerStackHive, Toggle=True}"/>
+                                <CheckBox Style="{StaticResource Chip}" Content="Cub skins" IsChecked="{c:Setting Boost, StickerStackCub, Toggle=True}"/>
+                                <CheckBox Style="{StaticResource Chip}" Content="Vouchers" IsChecked="{c:Setting Boost, StickerStackVoucher, Toggle=True}"/>
+                            </WrapPanel>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Timing" Help="Detect, or a timer in seconds."><StackPanel Orientation="Horizontal"><c:Segmented Choices="Detect=0|Timer=1" Value="{c:Setting Boost, StickerStackMode}"/><c:NumberBox Margin="8,0,0,0" Min="900" Max="86400" Step="60" BoxWidth="70" ToolTip="Timer, in seconds" Value="{c:Setting Boost, StickerStackTimer}"/><TextBlock Text="s" Style="{StaticResource T.Muted}" VerticalAlignment="Center" Margin="4,0,0,0"/></StackPanel></c:SettingRow>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </c:TwoColumn>
+
+        <!-- full width: the table needs the room. Rows set to Never are dimmed. -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Hotbar slots" Style="{StaticResource T.CardTitle}"/>
+                <TextBlock Text="When to use the items in hotbar slots 2 to 7." Style="{StaticResource T.Muted}" Margin="0,0,0,8"/>
+                <Border BorderBrush="{StaticResource B.Border}" BorderThickness="0,0,0,1" Background="{StaticResource B.Elevated}" CornerRadius="6,6,0,0">
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="0.5*"/><ColumnDefinition Width="1.6*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Slot" Style="{StaticResource T.Muted}" FontWeight="SemiBold" Margin="10,6"/>
+                        <TextBlock Grid.Column="1" Text="Use when" Style="{StaticResource T.Muted}" FontWeight="SemiBold" Margin="8,6"/>
+                        <TextBlock Grid.Column="2" Text="Every (seconds)" Style="{StaticResource T.Muted}" FontWeight="SemiBold" Margin="8,6"/>
+                        <TextBlock Grid.Column="3" Text="Max uses" Style="{StaticResource T.Muted}" FontWeight="SemiBold" Margin="8,6"/></Grid>
+                </Border>
+                <ItemsControl x:Name="Hotbar" ItemsSource="{Binding Hotbar}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource B.Border}" BorderThickness="0,0,0,1">
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="0.5*"/><ColumnDefinition Width="1.6*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="26" Height="26" CornerRadius="6" Background="{StaticResource B.Elevated}" HorizontalAlignment="Left" Margin="10,5"><TextBlock Text="{Binding Slot}" Style="{StaticResource T.Body}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                    <c:Dropdown Grid.Column="1" Width="150" HorizontalAlignment="Left" Margin="8,5" Choices="{x:Static vm:BoostViewModel.HotbarWhen}" Value="{Binding When.Value, Mode=TwoWay}"/>
+                                    <c:NumberBox x:Name="Every" Grid.Column="2" HorizontalAlignment="Left" Margin="8,5" Min="0" Max="99999" Step="30" BoxWidth="60" Value="{Binding Time.Value, Mode=TwoWay}"/>
+                                    <c:NumberBox x:Name="MaxUses" Grid.Column="3" HorizontalAlignment="Left" Margin="8,5" Min="0" Max="999" Step="1" BoxWidth="44" Value="{Binding Max.Value, Mode=TwoWay}"/>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding When.Value}" Value="Never">
+                                    <Setter TargetName="Every" Property="Opacity" Value="0.4"/><Setter TargetName="MaxUses" Property="Opacity" Value="0.4"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

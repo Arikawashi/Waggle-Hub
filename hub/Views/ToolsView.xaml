@@ -1,0 +1,116 @@
+<!-- Tools page. Usable while the macro runs. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.ToolsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls"
+             xmlns:vm="clr-namespace:WaggleHub.ViewModels">
+    <UserControl.Resources>
+        <Style x:Key="IconText" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}"><Setter Property="Margin" Value="0,0,8,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+        <Style x:Key="Act" TargetType="Button" BasedOn="{StaticResource Btn.Secondary}"><Setter Property="MinWidth" Value="160"/></Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <StackPanel Margin="0,0,0,24">
+            <TextBlock Text="Tools" Style="{StaticResource T.PageTitle}"/>
+            <TextBlock Text="Preferences for running unattended, recovery, diagnostics and route utilities. This page stays usable while the macro runs." Style="{StaticResource T.Muted}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+        <c:TwoColumn Breakpoint="760">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <TextBlock DockPanel.Dock="Right" Text="Saved right away" Style="{StaticResource T.Muted}" VerticalAlignment="Bottom"/>
+                    <TextBlock Text="Preferences" Style="{StaticResource T.Section}"/>
+                </DockPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Text="&#xE823;" FontSize="14" Foreground="{StaticResource B.Muted}" Margin="0,1,8,0" VerticalAlignment="Top"/>
+                            <StackPanel><TextBlock Text="Unattended running" Style="{StaticResource T.CardTitle}"/>
+                                <TextBlock Text="For leaving the macro running on its own." Style="{StaticResource T.Muted}"/></StackPanel>
+                        </DockPanel>
+                        <c:SettingRow Label="Open with Windows" Help="Opens Waggle Hub when you sign in to Windows."><CheckBox x:Name="StartWithWindows" Style="{StaticResource Toggle}" IsChecked="{Binding StartWithWindows}"/></c:SettingRow>
+                        <c:SettingRow Label="Also press Start" Help="After opening with Windows, start the macro once the engine is ready. Roblox must be open by then (or Reconnect opens it)."><CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding AutoStartMacro}"/></c:SettingRow>
+                        <c:SettingRow Label="Watchdog" Help="If the engine closes by itself mid-run, reopen it and press Start (at most 3 times an hour). Never undoes a normal Stop."><CheckBox x:Name="Watchdog" Style="{StaticResource Toggle}" IsChecked="{Binding Watchdog}"/></c:SettingRow>
+                        <c:SettingRow Label="Game watchdog" Help="If the Roblox picture stops changing for 5 minutes while the macro runs (a frozen game), close Roblox; the engine reconnects by itself. At most 2 times an hour."><CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding GameWatchdog}"/></c:SettingRow>
+                        <c:SettingRow Label="Stop the macro" Help="Counts from when the macro was started."><c:Dropdown x:Name="StopAfter" Width="150" Choices="{x:Static vm:QuickSettingsViewModel.StopChoices}" Value="{Binding StopAfter, Mode=TwoWay}"/></c:SettingRow>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Text="&#xE8EA;" FontSize="14" Foreground="{StaticResource B.Muted}" Margin="0,1,8,0" VerticalAlignment="Top"/>
+                            <StackPanel><TextBlock Text="Phone and other PC" Style="{StaticResource T.CardTitle}"/>
+                                <TextBlock Text="A page on your home network to watch the macro, see the game and press Start, Pause or Stop." Style="{StaticResource T.Muted}" TextWrapping="Wrap"/></StackPanel>
+                        </DockPanel>
+                        <c:SettingRow Label="Phone page" Help="Only devices on your own network can reach it, and only with the PIN."><CheckBox x:Name="RemoteOn" Style="{StaticResource Toggle}" IsChecked="{Binding RemoteOn}"/></c:SettingRow>
+                        <c:SettingRow Label="Open on your phone" Help="Phone and PC on the same Wi-Fi or network." Stacked="True"><TextBlock Text="{Binding RemoteAddress}" Style="{StaticResource T.Body}" FontFamily="Consolas" TextWrapping="Wrap"/></c:SettingRow>
+                        <c:SettingRow Label="PIN" Help="After 10 wrong PINs the page refuses everything for 10 minutes.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="Pin" Text="{Binding RemotePin}" Style="{StaticResource T.Body}" FontFamily="Consolas" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <Button Style="{StaticResource Btn.Ghost}" Height="28" Content="New PIN" Command="{Binding NewPinCommand}"/>
+                            </StackPanel>
+                        </c:SettingRow>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <TextBlock DockPanel.Dock="Right" Text="Work while the macro runs, unless noted" Style="{StaticResource T.Muted}" VerticalAlignment="Bottom"/>
+                    <TextBlock Text="Recovery and diagnostics" Style="{StaticResource T.Section}"/>
+                </DockPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE72C;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="Recovery" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                        <TextBlock Text="When something looks stuck." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                        <c:SettingRow Label="Restart the engine" Help="Reloads every setting. Stop the macro first.">
+                            <Button Style="{StaticResource Act}" Command="{Binding RestartCommand}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE72C;"/><TextBlock Text="Restart engine"/></StackPanel></Button>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Roblox window" Help="Restores Roblox when minimised or hidden.">
+                            <Button Style="{StaticResource Act}" Command="{Binding FrontCommand}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE8A7;"/><TextBlock Text="Bring to front"/></StackPanel></Button>
+                        </c:SettingRow>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE9D9;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="Diagnostics" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                        <TextBlock Text="Logs, your settings files and the engine's game pictures." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                        <c:SettingRow Label="Engine log" Help="The full log behind Activity on Home.">
+                            <Button Style="{StaticResource Act}" Command="{Binding LogCommand}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE8E5;"/><TextBlock Text="Open log"/></StackPanel></Button>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Settings folder" Help="Your config files.">
+                            <Button Style="{StaticResource Act}" Command="{Binding FolderCommand}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE838;"/><TextBlock Text="Open folder"/></StackPanel></Button>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Game pictures" Help="Finds engine pictures that no longer match the game. Only reads the screen; sends no keys.">
+                            <Button Style="{StaticResource Act}" Command="{Binding PictureCheckCommand}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE8B9;"/><TextBlock Text="Check pictures"/></StackPanel></Button>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Calibrate pictures" Help="Stand at your hive, then press this. Re-takes key pictures (like the Pollen label) from your own game so game updates do not break them. Only reads the screen.">
+                            <Button Style="{StaticResource Act}" Command="{Binding CalibrateCommand}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE790;"/><TextBlock Text="Calibrate"/></StackPanel></Button>
+                        </c:SettingRow>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </c:TwoColumn>
+
+        <TextBlock Text="Utilities" Style="{StaticResource T.Section}" Margin="0,8,0,10"/>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE7C8;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="Routes" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                <TextBlock Text="Record your own walking routes, then play one in the game as the macro would. Testing only works while the macro is stopped, and asks before moving your character." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                <c:ResponsiveGrid Wide="2" Narrow="1" Breakpoint="760">
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="Record" Style="{StaticResource T.Label}" FontWeight="SemiBold" Margin="0,6,0,2"/>
+                        <c:SettingRow Label="Recorder" Help="F6 in Bee Swarm starts and stops a recording. Name walk-back routes wb-&lt;task&gt;, e.g. wb-gtc-clock.">
+                            <Button Style="{StaticResource Act}" Command="{Binding RecorderCommand}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE7C8;"/><TextBlock Text="Open Path Recorder"/></StackPanel></Button>
+                        </c:SettingRow>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Test" Style="{StaticResource T.Label}" FontWeight="SemiBold" Margin="0,6,0,2"/>
+                        <c:SettingRow Label="Route"><c:Dropdown x:Name="Route" Width="240" Choices="{Binding RouteChoices}" Value="{Binding Route, Mode=TwoWay}"/></c:SettingRow>
+                        <c:SettingRow Label="Reset to the hive first" Help="On for routes that start at the hive (go to ...). Walks home start where your character stands."><CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding FromHive}"/></c:SettingRow>
+                        <c:SettingRow Label="{Binding TestText}">
+                            <Button Style="{StaticResource Act}" Command="{Binding TestPathCommand}"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE768;"/><TextBlock Text="Test the route"/></StackPanel></Button>
+                        </c:SettingRow>
+                    </StackPanel>
+                </c:ResponsiveGrid>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

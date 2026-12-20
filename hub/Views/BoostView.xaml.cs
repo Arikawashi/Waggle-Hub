@@ -1,0 +1,2 @@
+// Boost page view. Copyright (C) Arikawashi. GPL-3.0.
+namespace WaggleHub.Views { public partial class BoostView : System.Windows.Controls.UserControl { public BoostView() { InitializeComponent(); } } }

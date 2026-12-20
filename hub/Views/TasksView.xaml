@@ -1,0 +1,336 @@
+<!-- Tasks page with the Planters tab. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.TasksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls"
+             xmlns:vm="clr-namespace:WaggleHub.ViewModels">
+    <UserControl.Resources>
+        <!-- small options under a task: "Label [control]" -->
+        <DataTemplate DataType="{x:Type vm:SegOpt}">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Label}" Style="{StaticResource T.Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <c:Segmented Choices="{Binding Choices}" Value="{Binding Setting.Value, Mode=TwoWay}"/></StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ChipOpt}">
+            <CheckBox Style="{StaticResource Chip}" Margin="0" Content="{Binding Label}" IsChecked="{Binding Setting.Value, Converter={StaticResource OnOff}}"/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DropOpt}">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Label}" Style="{StaticResource T.Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <c:Dropdown Width="{Binding Width}" Choices="{Binding Choices}" Value="{Binding Setting.Value, Mode=TwoWay}"/></StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NumOpt}">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Label}" Style="{StaticResource T.Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <c:NumberBox Min="{Binding Min}" Max="{Binding Max}" Step="{Binding Step}" BoxWidth="{Binding Width}" Value="{Binding Setting.Value, Mode=TwoWay}"/></StackPanel>
+        </DataTemplate>
+        <!-- one task: switch, name (+ options), last run -->
+        <DataTemplate DataType="{x:Type vm:TaskItem}">
+            <Border Style="{StaticResource RowHover}" Padding="8,6" Margin="-8,0" MinHeight="36">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <CheckBox Style="{StaticResource Toggle}" Margin="0,0,12,0" VerticalAlignment="Top" IsChecked="{Binding On.Value, Converter={StaticResource OnOff}}"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="Name" Text="{Binding Label}" Style="{StaticResource T.Setting}" Margin="0,1,0,0" Foreground="{StaticResource B.Text2}"/>
+                        <ItemsControl ItemsSource="{Binding Options}" Margin="0,6,0,0" Focusable="False" Visibility="{Binding HasOptions, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Margin" Value="0,0,16,4"/></Style></ItemsControl.ItemContainerStyle>
+                        </ItemsControl>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding LastText}" Style="{StaticResource T.Muted}" TextWrapping="NoWrap" Margin="16,3,0,0" VerticalAlignment="Top" MinWidth="120" TextAlignment="Right"
+                               Visibility="{Binding HasLast, Converter={StaticResource BoolToVis}}"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding On.Value}" Value="1"><Setter TargetName="Name" Property="Foreground" Value="{StaticResource B.Text}"/></DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="ChipTemplate"><CheckBox Style="{StaticResource Chip}" Content="{Binding Label}" IsChecked="{Binding Setting.Value, Converter={StaticResource OnOff}}"/></DataTemplate>
+        <ItemsPanelTemplate x:Key="Wrap"><WrapPanel/></ItemsPanelTemplate>
+        <Style x:Key="TH" TargetType="TextBlock" BasedOn="{StaticResource T.Muted}"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="8,5"/></Style>
+        <Style x:Key="TD" TargetType="TextBlock" BasedOn="{StaticResource T.Body}"><Setter Property="Margin" Value="8,5"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+        <Style x:Key="HeadRow" TargetType="Border"><Setter Property="BorderBrush" Value="{StaticResource B.Border}"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="Background" Value="{StaticResource B.Elevated}"/></Style>
+        <Style x:Key="BodyRow" TargetType="Border"><Setter Property="BorderBrush" Value="{StaticResource B.Border}"/><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
+        <!-- blender / shrine rows -->
+        <DataTemplate x:Key="SlotRow">
+            <Border Style="{StaticResource BodyRow}">
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="0.7*"/><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Slot}" Style="{StaticResource TD}"/>
+                    <c:Dropdown Grid.Column="1" Width="170" HorizontalAlignment="Left" Margin="8,5" Choices="{Binding Choices}" Value="{Binding Item.Value, Mode=TwoWay}"/>
+                    <c:NumberBox Grid.Column="2" HorizontalAlignment="Left" Margin="8,5" Min="0" Max="999" Step="1" Value="{Binding Amount.Value, Mode=TwoWay}"/>
+                    <c:Dropdown Grid.Column="3" Width="120" HorizontalAlignment="Left" Margin="8,5" Choices="{x:Static vm:TasksViewModel.Repeat}" Value="{Binding Repeat.Value, Mode=TwoWay}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <StackPanel Margin="0,0,0,24">
+            <TextBlock Text="Tasks" Style="{StaticResource T.PageTitle}"/>
+            <TextBlock Text="What the macro does between gathering: collecting, fighting and planters." Style="{StaticResource T.Muted}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+        <c:TabStrip x:Name="Tabs" Tabs="Collect and fight=Tasks|Planters=Planters" Selected="{Binding Tab, Mode=TwoWay}"/>
+
+        <!-- ================================================ collect and fight -->
+        <ItemsControl x:Name="Groups" ItemsSource="{Binding Groups}" Focusable="False" Visibility="{Binding ShowTasks, Converter={StaticResource BoolToVis}}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                    <TextBlock Text="{Binding Heading}" Style="{StaticResource T.Section}" Margin="2,8,0,10" Visibility="{Binding HasHeading, Converter={StaticResource BoolToVis}}"/>
+                    <Expander Style="{StaticResource CardExpander}" IsExpanded="{Binding Open, Mode=OneTime}">
+                        <Expander.Header>
+                            <DockPanel>
+                                <!-- enabled count: a gray chip, purple once anything in the group is on -->
+                                <Border x:Name="CountChip" DockPanel.Dock="Right" CornerRadius="10" Padding="9,2" Margin="12,0,0,0" VerticalAlignment="Center" Background="{StaticResource B.TintGray}">
+                                    <TextBlock x:Name="Count" Text="{Binding Count}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource B.Muted}"/>
+                                </Border>
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Text="{Binding Glyph}" FontSize="15" Foreground="{StaticResource B.Muted}" Width="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource T.CardTitle}"/>
+                                    <TextBlock Text="{Binding Summary}" Style="{StaticResource T.Muted}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Expander.Header>
+                        <StackPanel>
+                            <c:Banner Kind="info" Text="{Binding Banner}" Visibility="{Binding HasBanner, Converter={StaticResource BoolToVis}}"/>
+                            <c:SettingRow Label="{Binding InterruptLabel}" Visibility="{Binding HasInterrupt, Converter={StaticResource BoolToVis}}">
+                                <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding Interrupt.Value, Converter={StaticResource OnOff}}"/>
+                            </c:SettingRow>
+                            <c:SettingRow Label="Monster respawn reduction (%)" Help="From your Gifted bees and amulets; makes the macro return sooner." Visibility="{Binding HasRespawn, Converter={StaticResource BoolToVis}}">
+                                <c:NumberBox Min="0" Max="99" Step="1" Value="{c:Setting Collect, MonsterRespawnTime}"/>
+                            </c:SettingRow>
+                            <!-- boss timers -->
+                            <StackPanel Margin="0,0,0,10" Visibility="{Binding HasBosses, Converter={StaticResource BoolToVis}}">
+                                <Border Style="{StaticResource HeadRow}">
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="Boss" Style="{StaticResource TH}"/><TextBlock Grid.Column="1" Text="Respawns every" Style="{StaticResource TH}"/>
+                                        <TextBlock Grid.Column="2" Text="Next fight" Style="{StaticResource TH}"/><TextBlock Grid.Column="3" Text="Last fought" Style="{StaticResource TH}"/></Grid>
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Bosses}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource BodyRow}">
+                                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TD}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Respawn}" Style="{StaticResource TD}"/>
+                                                    <ContentControl Grid.Column="2" Content="{Binding Next}" ContentTemplate="{StaticResource DotBadge}" Margin="8,5" Focusable="False" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="3" Text="{Binding Last}" Style="{StaticResource TD}" Foreground="{StaticResource B.Muted}"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="Timers count from the last fight the macro saw, shortened by your monster respawn reduction (Bug runs)." Style="{StaticResource T.Muted}" Margin="8,6,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Items}" Focusable="False"/>
+                            <c:SettingRow Label="Items to ignore" Help="Selected items are not picked in Memory Match." Stacked="True" Visibility="{Binding HasIgnore, Converter={StaticResource BoolToVis}}">
+                                <ItemsControl ItemsSource="{Binding IgnoreChips}" Focusable="False" ItemsPanel="{StaticResource Wrap}" ItemTemplate="{StaticResource ChipTemplate}"/>
+                            </c:SettingRow>
+                            <!-- blender and shrine -->
+                            <StackPanel Visibility="{Binding IsBlender, Converter={StaticResource BoolToVis}}">
+                                <Border Style="{StaticResource HeadRow}">
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="0.7*"/><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="Blender slot" Style="{StaticResource TH}"/><TextBlock Grid.Column="1" Text="Item" Style="{StaticResource TH}"/>
+                                        <TextBlock Grid.Column="2" Text="Amount" Style="{StaticResource TH}"/><TextBlock Grid.Column="3" Text="Repeat" Style="{StaticResource TH}"/></Grid>
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding DataContext.Blender, RelativeSource={RelativeSource AncestorType=UserControl}}" ItemTemplate="{StaticResource SlotRow}" Focusable="False"/>
+                                <Border Style="{StaticResource HeadRow}" Margin="0,16,0,0">
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="0.7*"/><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="Shrine slot" Style="{StaticResource TH}"/><TextBlock Grid.Column="1" Text="Item" Style="{StaticResource TH}"/>
+                                        <TextBlock Grid.Column="2" Text="Amount" Style="{StaticResource TH}"/><TextBlock Grid.Column="3" Text="Repeat" Style="{StaticResource TH}"/></Grid>
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding DataContext.Shrine, RelativeSource={RelativeSource AncestorType=UserControl}}" ItemTemplate="{StaticResource SlotRow}" Focusable="False"/>
+                                <c:SettingRow Label="Shrine donations" Help="{Binding DataContext.ShrineHelp, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                    <ContentControl Content="{Binding DataContext.ShrineBadge, RelativeSource={RelativeSource AncestorType=UserControl}}" ContentTemplate="{StaticResource DotBadge}" Focusable="False"/>
+                                </c:SettingRow>
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                    </StackPanel>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding AnyOn}" Value="True">
+                            <Setter TargetName="CountChip" Property="Background" Value="{StaticResource B.TintPurple}"/>
+                            <Setter TargetName="Count" Property="Foreground" Value="{StaticResource B.Blue}"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- ================================================ planters -->
+        <StackPanel x:Name="Planters" Visibility="{Binding ShowPlanters, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Planters" Style="{StaticResource T.CardTitle}"/>
+                    <TextBlock Text="Off: no planters. Manual: you choose each slot's cycles. Automatic: the macro plants for the nectars you are low on." Style="{StaticResource T.Muted}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                    <c:SettingRow Label="Planter mode"><c:Segmented x:Name="PlanterMode" Choices="Off=0|Manual=1|Automatic=2" Value="{c:Setting Planters, PlanterMode}"/></c:SettingRow>
+                    <c:SettingRow Label="Planters at once"><c:NumberBox Min="1" Max="3" Step="1" Value="{c:Setting Planters, MaxAllowedPlanters}"/></c:SettingRow>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Planted now" Style="{StaticResource T.CardTitle}"/>
+                    <TextBlock Text="Read from the engine." Style="{StaticResource T.Muted}" Margin="0,0,0,6"/>
+                    <ItemsControl ItemsSource="{Binding PlanterTimers}" Margin="0,0,-12,0" Focusable="False">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:ResponsiveGrid Wide="3" Narrow="1" Breakpoint="700"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource SubCard}" Margin="0,0,12,0">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE81C;" FontSize="13" Foreground="{StaticResource B.Muted}" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Slot}" Style="{StaticResource T.Muted}"/></StackPanel>
+                                        <StackPanel Visibility="{Binding Empty, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Empty" Style="{StaticResource T.Body}" FontSize="16" Margin="0,4,0,0" Foreground="{StaticResource B.Text2}"/>
+                                            <TextBlock Text="Nothing planted in this slot." Style="{StaticResource T.Muted}"/>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding Empty, Converter={StaticResource NotVis}}">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource T.Body}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                            <TextBlock Text="{Binding Sub}" Style="{StaticResource T.Muted}"/>
+                                            <ProgressBar Style="{StaticResource Progress}" Maximum="100" Value="{Binding Percent, Mode=OneWay}" Margin="0,10,0,4"/>
+                                            <TextBlock x:Name="Left" Text="{Binding LeftText}" Style="{StaticResource T.Body}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding EstText}" Style="{StaticResource T.Muted}" Visibility="{Binding HasEst, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers><DataTrigger Binding="{Binding Ready}" Value="True"><Setter TargetName="Left" Property="Foreground" Value="{StaticResource B.Green}"/></DataTrigger></DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- automatic -->
+            <StackPanel Visibility="{Binding AutoMode, Converter={StaticResource BoolToVis}}">
+                <Border x:Name="Planner" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Why these planters" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="The engine's latest look at each nectar, in your priority order: its level in the game, what the planted planters will add, your minimum, and what it decided." Style="{StaticResource T.Muted}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <Border Style="{StaticResource HeadRow}">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.6*"/><ColumnDefinition Width="0.6*"/><ColumnDefinition Width="0.6*"/><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="0.8*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Nectar" Style="{StaticResource TH}"/><TextBlock Grid.Column="1" Text="Level" Style="{StaticResource TH}"/><TextBlock Grid.Column="2" Text="Planted" Style="{StaticResource TH}"/>
+                                <TextBlock Grid.Column="3" Text="Minimum" Style="{StaticResource TH}"/><TextBlock Grid.Column="4" Text="Decision" Style="{StaticResource TH}"/><TextBlock Grid.Column="5" Text="Checked" Style="{StaticResource TH}"/></Grid>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding PlannerRows}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource BodyRow}">
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.6*"/><ColumnDefinition Width="0.6*"/><ColumnDefinition Width="0.6*"/><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="0.8*"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Nectar}" Style="{StaticResource TD}"/>
+                                            <TextBlock x:Name="Lv" Grid.Column="1" Text="{Binding Level}" Style="{StaticResource TD}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Planted}" Style="{StaticResource TD}"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding Minimum}" Style="{StaticResource TD}"/>
+                                            <TextBlock Grid.Column="4" Text="{Binding Decision}" Style="{StaticResource TD}" TextWrapping="Wrap"/>
+                                            <TextBlock Grid.Column="5" Text="{Binding When}" Style="{StaticResource TD}" Foreground="{StaticResource B.Muted}"/>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers><DataTrigger Binding="{Binding Below}" Value="True"><Setter TargetName="Lv" Property="Foreground" Value="{StaticResource B.Amber}"/><Setter TargetName="Lv" Property="FontWeight" Value="SemiBold"/></DataTrigger></DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="A level shown in amber is below its minimum, counting what is planted. Levels are read from the buff bar when the engine plans, about every planter cycle." Style="{StaticResource T.Muted}" Margin="8,6,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <c:TwoColumn Breakpoint="840">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Nectar priorities" Style="{StaticResource T.CardTitle}"/>
+                                <TextBlock Text="Top first. A nectar is planted for when it falls below its minimum." Style="{StaticResource T.Muted}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                                <c:SettingRow Label="Preset"><c:Dropdown Width="140" Choices="Custom|Blue|Red|White" Value="{c:Setting Planters, nPreset}"/></c:SettingRow>
+                                <StackPanel Margin="0,8,0,0">
+                                    <c:Banner Kind="info" Text="Choose the Custom preset to change the order and minimums. The preset values are applied by the macro." Visibility="{Binding NectarCustom, Converter={StaticResource NotVis}}"/>
+                                    <ItemsControl x:Name="Nectars" ItemsSource="{Binding NectarRows}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource SubCard}" Padding="10,8,8,8" Margin="0,0,0,6">
+                                                    <DockPanel>
+                                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                            <Button Style="{StaticResource Btn.Icon}" Content="&#xE70E;" IsEnabled="{Binding CanUp}" Command="{Binding DataContext.MoveNectarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Index, StringFormat={}{0}\,-1}"/>
+                                                            <Button Style="{StaticResource Btn.Icon}" Content="&#xE70D;" Margin="4,0,0,0" IsEnabled="{Binding CanDown}" Command="{Binding DataContext.MoveNectarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Index, StringFormat={}{0}\,1}"/>
+                                                        </StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Number}" Style="{StaticResource T.Body}" Width="20" Foreground="{StaticResource B.Muted}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                            <c:Dropdown Width="140" Choices="{x:Static vm:TasksViewModel.Nectars}" Value="{Binding Priority.Value, Mode=TwoWay}" IsEnabled="{Binding Custom}"/>
+                                                            <c:SliderBox Margin="12,0,0,0" Minimum="0" Maximum="100" Step="5" Suffix="%" SliderWidth="110" Value="{Binding Min.Value, Mode=TwoWay}" IsEnabled="{Binding Custom}"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Harvest" Style="{StaticResource T.CardTitle}" Margin="0,0,0,6"/>
+                                <c:SettingRow Label="Harvest every (hours)"><c:NumberBox Min="1" Max="24" Step="1" Value="{c:Setting Planters, HarvestInterval}"/></c:SettingRow>
+                                <c:SettingRow Label="Pick the interval automatically"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Planters, AutomaticHarvestInterval, Toggle=True}"/></c:SettingRow>
+                                <c:SettingRow Label="Wait until fully grown"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Planters, HarvestFullGrown, Toggle=True}"/></c:SettingRow>
+                                <c:SettingRow Label="Gather in the planter field"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Planters, GotoPlanterField, Toggle=True}"/></c:SettingRow>
+                                <c:SettingRow Label="Gather the field nectar (&quot;sipping&quot;)"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Planters, GatherFieldSipping, Toggle=True}"/></c:SettingRow>
+                                <c:SettingRow Label="Convert a full bag after harvest"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Planters, ConvertFullBagHarvest, Toggle=True}"/></c:SettingRow>
+                                <c:SettingRow Label="Collect planter loot"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Planters, GatherPlanterLoot, Toggle=True}"/></c:SettingRow>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </c:TwoColumn>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Allowed planters and fields" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="The macro only uses the selected ones." Style="{StaticResource T.Muted}" Margin="0,0,0,8"/>
+                        <TextBlock Text="Planters" Style="{StaticResource T.Label}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <ItemsControl ItemsSource="{Binding PlanterChips}" Focusable="False" ItemsPanel="{StaticResource Wrap}" ItemTemplate="{StaticResource ChipTemplate}"/>
+                        <TextBlock Text="Fields" Style="{StaticResource T.Label}" FontWeight="SemiBold" Margin="0,12,0,4"/>
+                        <ItemsControl ItemsSource="{Binding FieldChips}" Focusable="False" ItemsPanel="{StaticResource Wrap}" ItemTemplate="{StaticResource ChipTemplate}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- manual -->
+            <Border Style="{StaticResource Card}" Visibility="{Binding ManualMode, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Manual planters" Style="{StaticResource T.CardTitle}"/>
+                    <TextBlock Text="Each slot plants its cycles in order, then starts again. Empty cycles are skipped." Style="{StaticResource T.Muted}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                    <c:SettingRow Label="Harvest every"><c:Dropdown Width="140" Choices="{x:Static vm:TasksViewModel.Harvest}" Value="{c:Setting General, MHarvestInterval, File=Manual}"/></c:SettingRow>
+                    <ItemsControl ItemsSource="{Binding ManualSlots}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Expander Style="{StaticResource CardExpander}" Margin="0,10,0,0" IsExpanded="{Binding Open, Mode=OneTime}">
+                                    <Expander.Header>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Text="&#xE81C;" FontSize="15" Foreground="{StaticResource B.Muted}" Width="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                            <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Title}" Style="{StaticResource T.CardTitle}"/><TextBlock Text="{Binding Summary}" Style="{StaticResource T.Muted}"/></StackPanel>
+                                        </DockPanel>
+                                    </Expander.Header>
+                                    <StackPanel>
+                                        <Border Style="{StaticResource HeadRow}">
+                                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="0.5*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="0.6*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="Cycle" Style="{StaticResource TH}"/><TextBlock Grid.Column="1" Text="Planter" Style="{StaticResource TH}"/><TextBlock Grid.Column="2" Text="Field" Style="{StaticResource TH}"/>
+                                                <TextBlock Grid.Column="3" Text="Glitter" Style="{StaticResource TH}"/><TextBlock Grid.Column="4" Text="Harvest" Style="{StaticResource TH}"/></Grid>
+                                        </Border>
+                                        <ItemsControl ItemsSource="{Binding Cycles}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{StaticResource BodyRow}">
+                                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="0.5*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="0.6*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding Cycle}" Style="{StaticResource TD}"/>
+                                                            <c:Dropdown Grid.Column="1" Width="150" HorizontalAlignment="Left" Margin="8,5" Choices="{x:Static vm:TasksViewModel.ManualPlanters}" Value="{Binding Planter.Value, Mode=TwoWay}"/>
+                                                            <c:Dropdown Grid.Column="2" Width="150" HorizontalAlignment="Left" Margin="8,5" Choices="{x:Static vm:TasksViewModel.ManualFields}" Value="{Binding Field.Value, Mode=TwoWay}"/>
+                                                            <CheckBox Grid.Column="3" Style="{StaticResource Toggle}" Margin="8,5" VerticalAlignment="Center" IsChecked="{Binding Glitter.Value, Converter={StaticResource OnOff}}"/>
+                                                            <c:Segmented Grid.Column="4" HorizontalAlignment="Left" Margin="8,5" Choices="Timed|Full" Value="{Binding AutoFull.Value, Mode=TwoWay}"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <ItemsControl ItemsSource="{Binding Chips}" Margin="0,12,0,0" Focusable="False" ItemsPanel="{StaticResource Wrap}" ItemTemplate="{StaticResource ChipTemplate}"/>
+                                    </StackPanel>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding ManualChips}" Margin="0,12,0,0" Focusable="False" ItemsPanel="{StaticResource Wrap}" ItemTemplate="{StaticResource ChipTemplate}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

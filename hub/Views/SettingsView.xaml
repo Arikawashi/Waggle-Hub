@@ -1,0 +1,123 @@
+<!-- Settings page: General, Appearance and motion, Hotkeys, Reconnect, Backup and restore, Advanced, Debugging. Rows bind straight to settings with {c:Setting}. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls"
+             xmlns:vm="clr-namespace:WaggleHub.ViewModels">
+    <StackPanel>
+        <StackPanel Margin="0,0,0,24">
+            <TextBlock Text="Settings" Style="{StaticResource T.PageTitle}"/>
+            <TextBlock Text="How the macro behaves, hotkeys, reconnecting, backups and troubleshooting." Style="{StaticResource T.Muted}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+        <c:TwoColumn Breakpoint="760">
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE713;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="General" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                        <TextBlock Text="The macro's general behaviour." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                        <c:SettingRow Label="Don't use tools"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Settings, DisableToolUse, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="New walk (speed-accurate walking)"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Settings, NewWalk, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="Reset when buffs are detected"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Settings, BuffDetectReset, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="Announce Guiding Star" Help="Use only in a private server."><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Settings, AnnounceGuidingStar, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="First-time setup" Help="Shows the setup card on Home again: hive slot, movement speed, keys and Roblox's settings.">
+                            <Button Style="{StaticResource Btn.Secondary}" Content="Show again" Command="{Binding ShowSetupCommand}"/>
+                        </c:SettingRow>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE771;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="Appearance and motion" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                        <TextBlock Text="Colours follow the Waggle theme. Motion changes how much the window animates." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                        <c:SettingRow Label="Motion" Help="Full: all effects. Reduced: short fades only (also used while the macro runs). Off: nothing moves.">
+                            <c:Segmented x:Name="Motion" Choices="Full|Reduced|Off" Value="{Binding MotionPref, Mode=TwoWay}"/>
+                        </c:SettingRow>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE765;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="Hotkeys" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                        <TextBlock Text="Work anywhere, even in Roblox, while Waggle Hub is open." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                        <c:ResponsiveGrid Wide="2" Narrow="1" Breakpoint="420">
+                        <c:SettingRow Margin="0,0,16,0" Label="Start"><c:Dropdown x:Name="StartKey" Width="80" Choices="{x:Static vm:SettingsViewModel.Hotkeys}" Value="{c:Setting Settings, StartHotkey}"/></c:SettingRow>
+                        <c:SettingRow Margin="0,0,16,0" Label="Pause"><c:Dropdown Width="80" Choices="{x:Static vm:SettingsViewModel.Hotkeys}" Value="{c:Setting Settings, PauseHotkey}"/></c:SettingRow>
+                        <c:SettingRow Margin="0,0,16,0" Label="Stop"><c:Dropdown Width="80" Choices="{x:Static vm:SettingsViewModel.Hotkeys}" Value="{c:Setting Settings, StopHotkey}"/></c:SettingRow>
+                        <c:SettingRow Margin="0,0,16,0" Label="Auto-clicker"><c:Dropdown Width="80" Choices="{x:Static vm:SettingsViewModel.Hotkeys}" Value="{c:Setting Settings, AutoClickerHotkey}"/></c:SettingRow>
+                        <c:SettingRow Margin="0,0,16,0" Label="Planter timers"><c:Dropdown Width="80" Choices="{x:Static vm:SettingsViewModel.Hotkeys}" Value="{c:Setting Settings, TimersHotkey}"/></c:SettingRow>
+                        <c:SettingRow Margin="0,0,16,0" Label="Debug"><c:Dropdown Width="80" Choices="{x:Static vm:SettingsViewModel.Hotkeys}" Value="{c:Setting Settings, DebugHotkey}"/></c:SettingRow>
+                        </c:ResponsiveGrid>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE9E9;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="Advanced" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                        <TextBlock Text="Change these only if you know you need to." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                        <c:SettingRow Label="Hive claim method" Help="&quot;Detect&quot; can pick the wrong slot if a tool blocks the arrows.">
+                            <c:Dropdown Width="140" Choices="To slot=ToSlot|Detect=Detect" Value="{c:Setting Settings, ClaimMethod}"/>
+                        </c:SettingRow>
+                        <TextBlock Text="Auto-clicker (started with its hotkey)" Style="{StaticResource T.Label}" FontWeight="SemiBold" Margin="0,10,0,2"/>
+                        <c:SettingRow Label="Click forever"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Settings, ClickMode, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="Number of clicks"><c:NumberBox Min="1" Max="99999" Step="100" BoxWidth="70" Value="{c:Setting Settings, ClickCount}"/></c:SettingRow>
+                        <c:SettingRow Label="Delay between clicks (ms)"><c:NumberBox Min="0" Max="9999" Step="5" Value="{c:Setting Settings, ClickDelay}"/></c:SettingRow>
+                        <c:SettingRow Label="Click length (ms)"><c:NumberBox Min="0" Max="9999" Step="5" Value="{c:Setting Settings, ClickDuration}"/></c:SettingRow>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE895;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="Reconnect" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                        <TextBlock Text="Used when Roblox disconnects, or on a schedule." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                        <c:SettingRow Label="Private server link" Stacked="True"><TextBox x:Name="PrivServer" Style="{StaticResource Input}" Width="300" Text="{c:Setting Settings, PrivServer}"/></c:SettingRow>
+                        <Expander Style="{StaticResource InlineExpander}" Header="Fallback servers" Margin="0,2,0,2">
+                            <StackPanel>
+                                <c:SettingRow Label="Fallback server 1" Stacked="True"><TextBox Style="{StaticResource Input}" Width="300" Text="{c:Setting Settings, FallbackServer1}"/></c:SettingRow>
+                                <c:SettingRow Label="Fallback server 2" Stacked="True"><TextBox Style="{StaticResource Input}" Width="300" Text="{c:Setting Settings, FallbackServer2}"/></c:SettingRow>
+                                <c:SettingRow Label="Fallback server 3" Stacked="True"><TextBox Style="{StaticResource Input}" Width="300" Text="{c:Setting Settings, FallbackServer3}"/></c:SettingRow>
+                                <c:SettingRow Label="Use a public server if all fail"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Settings, PublicFallback, Toggle=True}"/></c:SettingRow>
+                            </StackPanel>
+                        </Expander>
+                        <c:SettingRow Label="Reconnect method"><c:Segmented Choices="Deeplink|Browser" Value="{c:Setting Settings, ReconnectMethod}"/></c:SettingRow>
+                        <c:SettingRow Label="Reconnect every" Help="Scheduled reconnect, starting from the time below.">
+                            <c:Dropdown x:Name="Interval" Width="140" Choices="{x:Static vm:SettingsViewModel.ReconnectIntervals}" Value="{c:Setting Settings, ReconnectInterval}"/>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Starting at (UTC hour : minute)" Help="Leave empty for no schedule.">
+                            <StackPanel Orientation="Horizontal">
+                                <c:NumberBox x:Name="Hour" Min="0" Max="23" Step="1" AllowEmpty="True" BoxWidth="44" Value="{c:Setting Settings, ReconnectHour}"/>
+                                <TextBlock Text=":" Style="{StaticResource T.Body}" Margin="4,0,4,0" VerticalAlignment="Center"/>
+                                <c:NumberBox Min="0" Max="59" Step="1" AllowEmpty="True" BoxWidth="44" Value="{c:Setting Settings, ReconnectMin}"/>
+                            </StackPanel>
+                        </c:SettingRow>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE74E;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="Backup and restore" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                        <TextBlock Text="Saves the whole settings folder as one .zip file." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <Button Style="{StaticResource Btn.Secondary}" Command="{Binding BackupCommand}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE74E;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Back up settings"/></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource Btn.Ghost}" Margin="8,0,0,0" Command="{Binding RestoreCommand}" ToolTip="Your current settings are copied to automation\ first.">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE777;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Restore from backup..."/></StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xEBE8;" Foreground="{StaticResource B.Muted}" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="Debugging" Style="{StaticResource T.CardTitle}"/></StackPanel>
+                        <TextBlock Text="Mostly for troubleshooting." Style="{StaticResource T.Muted}" Margin="24,0,0,6" TextWrapping="Wrap"/>
+                        <c:SettingRow Label="Hide error pop-ups"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Settings, HideErrors, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="Ignore wrong Roblox settings"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Settings, IgnoreIncorrectRobloxSettings, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="Warn about field drift compensation"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Settings, FDCWarn, Toggle=True}"/></c:SettingRow>
+                        <c:SettingRow Label="Debug log" Help="Always on: Waggle Hub reads it to show what the macro is doing. It is trimmed to 4 MB when it passes 8 MB.">
+                            <Button Style="{StaticResource Btn.Ghost}" Command="{Binding OpenSettingsFolderCommand}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE838;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Open folder"/></StackPanel>
+                            </Button>
+                        </c:SettingRow>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </c:TwoColumn>
+    </StackPanel>
+</UserControl>

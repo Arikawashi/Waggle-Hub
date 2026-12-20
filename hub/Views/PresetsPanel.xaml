@@ -1,0 +1,136 @@
+<!-- Gathering preset cards, shown on Home (Compact) and Gather; both bind the same PresetsViewModel. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.PresetsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls"
+             x:Name="Root">
+    <UserControl.Resources>
+        <Style x:Key="Ic" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}"><Setter Property="Margin" Value="0,0,6,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+        <Style x:Key="Small" TargetType="Button" BasedOn="{StaticResource Btn.Secondary}"><Setter Property="Height" Value="30"/><Setter Property="Padding" Value="10,0"/><Setter Property="Margin" Value="6,0,0,0"/></Style>
+        <Style x:Key="IconBtn" TargetType="Button" BasedOn="{StaticResource Btn.Secondary}"><Setter Property="Height" Value="30"/><Setter Property="Width" Value="30"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="6,0,0,0"/><Setter Property="HorizontalContentAlignment" Value="Center"/></Style>
+        <Style x:Key="K" TargetType="TextBlock" BasedOn="{StaticResource T.Muted}"><Setter Property="Margin" Value="0,2,12,2"/><Setter Property="FontSize" Value="12"/></Style>
+        <Style x:Key="V" TargetType="TextBlock" BasedOn="{StaticResource T.Body}"><Setter Property="Margin" Value="0,2,16,2"/><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+        <Style x:Key="GroupHead" TargetType="TextBlock" BasedOn="{StaticResource T.Muted}"><Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="2,6,0,6"/></Style>
+
+        <DataTemplate x:Key="CardTemplate">
+            <StackPanel>
+                <TextBlock Text="{Binding GroupHeader}" Style="{StaticResource GroupHead}">
+                    <TextBlock.Visibility>
+                        <MultiBinding Converter="{x:Static c:PresetPanelHelp.HeaderVis}">
+                            <Binding Path="GroupHeader"/><Binding Path="Compact" ElementName="Root"/>
+                        </MultiBinding>
+                    </TextBlock.Visibility>
+                </TextBlock>
+                <c:PresetCard x:Name="Card" Margin="0,0,0,6" Padding="12,8" Cursor="Hand" IsSelected="{Binding IsSelected}" IsEmpty="{Binding IsEmpty}" StateKey="{Binding StateKey}"
+                              AutomationProperties.Name="{Binding Title}">
+                    <c:PresetCard.InputBindings>
+                        <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.SelectCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                    </c:PresetCard.InputBindings>
+                    <StackPanel>
+                        <DockPanel>
+                            <!-- buttons -->
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                <Button Style="{StaticResource Small}" Visibility="{Binding ShowSaveEmpty, Converter={StaticResource BoolToVis}}" ToolTip="Saves your current Gather settings into this slot."
+                                        Command="{Binding DataContext.SaveCurrentCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ic}" Text="&#xE74E;"/><TextBlock Text="Save current"/></StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource IconBtn}" Visibility="{Binding HasSlotTools, Converter={StaticResource BoolToVis}}" ToolTip="Edit the name, description and field 1 settings"
+                                        AutomationProperties.Name="Edit preset" Command="{Binding DataContext.EditCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                    <TextBlock Style="{StaticResource T.Icon}" Text="&#xE70F;"/>
+                                </Button>
+                                <Button Style="{StaticResource IconBtn}" Visibility="{Binding HasSlotTools, Converter={StaticResource BoolToVis}}" ToolTip="Replace this preset with your current Gather settings (asks first)"
+                                        AutomationProperties.Name="Overwrite with current settings" Command="{Binding DataContext.SaveCurrentCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                    <TextBlock Style="{StaticResource T.Icon}" Text="&#xE74E;"/>
+                                </Button>
+                                <Button Style="{StaticResource IconBtn}" Visibility="{Binding HasSlotTools, Converter={StaticResource BoolToVis}}" ToolTip="Clear this slot (asks first)"
+                                        AutomationProperties.Name="Clear preset slot" Command="{Binding DataContext.ClearCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                    <TextBlock Style="{StaticResource T.Icon}" Text="&#xE74D;"/>
+                                </Button>
+                                <Button Style="{StaticResource IconBtn}" Visibility="{Binding CanApply, Converter={StaticResource BoolToVis}}" ToolTip="Show or hide the settings it loads"
+                                        AutomationProperties.Name="Preset details" Command="{Binding DataContext.DetailsCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                    <TextBlock Style="{StaticResource T.Icon}" Text="&#xE70D;" RenderTransformOrigin="0.5,0.5">
+                                        <TextBlock.RenderTransform><RotateTransform Angle="{Binding IsExpanded, Converter={x:Static c:PresetPanelHelp.Chevron}}"/></TextBlock.RenderTransform>
+                                    </TextBlock>
+                                </Button>
+                                <Button Style="{StaticResource Small}" Visibility="{Binding CanApply, Converter={StaticResource BoolToVis}}" ToolTip="Loads it as unsaved changes. Nothing changes until you save."
+                                        Command="{Binding DataContext.ApplyCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ic}" Text="&#xE896;"/><TextBlock Text="Apply"/></StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <!-- title, description, summary -->
+                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Text="{Binding Glyph}" FontSize="15" Margin="0,2,10,0" VerticalAlignment="Top"
+                                       Foreground="{StaticResource B.Muted}"/>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource T.Body}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding ShortText}" Style="{StaticResource T.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0">
+                                    <TextBlock.FontStyle><Binding Path="IsEmpty" Converter="{x:Static c:PresetPanelHelp.Italic}"/></TextBlock.FontStyle>
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource T.Body}" FontSize="12" Margin="0,4,0,0" Foreground="{StaticResource B.SelText}"
+                                           Visibility="{Binding IsFilled, Converter={StaticResource BoolToVis}}">
+                                    <Run Text="{Binding Preview.Field, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  ·  "/><Run Text="{Binding Summary, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding MoreText, Mode=OneWay}" Foreground="{StaticResource B.Muted}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- details: what it loads (180 ms) -->
+                        <Border c:Anim.Show="{Binding IsExpanded}" c:Anim.Ms="180" Visibility="Collapsed" ClipToBounds="True">
+                            <Border Margin="25,10,0,2" Padding="12,10" CornerRadius="6" Background="{StaticResource B.Input}">
+                                <StackPanel>
+                                    <WrapPanel>
+                                        <TextBlock Text="Field" Style="{StaticResource K}" Margin="0,2,6,2"/><TextBlock Text="{Binding Preview.Field}" Style="{StaticResource V}"/>
+                                        <TextBlock Text="Pattern" Style="{StaticResource K}" Margin="0,2,6,2"/><TextBlock Text="{Binding Preview.Pattern}" Style="{StaticResource V}"/>
+                                        <TextBlock Text="Size" Style="{StaticResource K}" Margin="0,2,6,2"/><TextBlock Text="{Binding Preview.Size}" Style="{StaticResource V}"/>
+                                        <TextBlock Text="Width" Style="{StaticResource K}" Margin="0,2,6,2"/><TextBlock Text="{Binding Preview.Width}" Style="{StaticResource V}"/>
+                                        <TextBlock Text="Time" Style="{StaticResource K}" Margin="0,2,6,2"/><TextBlock Style="{StaticResource V}"><Run Text="{Binding Preview.Minutes, Mode=OneWay}"/><Run Text=" min"/></TextBlock>
+                                        <TextBlock Text="Bag full at" Style="{StaticResource K}" Margin="0,2,6,2"/><TextBlock Style="{StaticResource V}"><Run Text="{Binding Preview.BagPercent, Mode=OneWay}"/><Run Text="%"/></TextBlock>
+                                        <TextBlock Text="Return" Style="{StaticResource K}" Margin="0,2,6,2"/><TextBlock Text="{Binding Preview.Return}" Style="{StaticResource V}"/>
+                                        <TextBlock Text="Sprinkler" Style="{StaticResource K}" Margin="0,2,6,2"/><TextBlock Text="{Binding Preview.Sprinkler}" Style="{StaticResource V}"/>
+                                    </WrapPanel>
+                                    <TextBlock Style="{StaticResource T.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding Extra, Converter={x:Static c:PresetPanelHelp.TextVis}}"><Run Text="Also: " FontWeight="SemiBold"/><Run Text="{Binding Extra, Mode=OneWay}"/></TextBlock>
+                                    <TextBlock Style="{StaticResource T.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding Usage, Converter={x:Static c:PresetPanelHelp.TextVis}}"><Run Text="Use it for: " FontWeight="SemiBold"/><Run Text="{Binding Usage, Mode=OneWay}"/></TextBlock>
+                                    <TextBlock Style="{StaticResource T.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding Requirements, Converter={x:Static c:PresetPanelHelp.TextVis}}"><Run Text="Needs: " FontWeight="SemiBold"/><Run Text="{Binding Requirements, Mode=OneWay}"/></TextBlock>
+                                    <TextBlock Style="{StaticResource T.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}"><Run Text="Saved: " FontWeight="SemiBold"/><Run Text="{Binding Saved, Mode=OneWay}"/></TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Border>
+
+                        <!-- editor for a custom slot (180 ms) -->
+                        <Border c:Anim.Show="{Binding IsEditing}" c:Anim.Ms="180" Visibility="Collapsed" ClipToBounds="True">
+                            <Border Margin="25,10,0,2" Padding="12,10" CornerRadius="6" Background="{StaticResource B.Input}" BorderBrush="{StaticResource B.SelBorder}" BorderThickness="1">
+                                <StackPanel>
+                                    <c:SettingRow Label="Name"><TextBox Style="{StaticResource Input}" Width="220" MaxLength="40" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Preset name"/></c:SettingRow>
+                                    <c:SettingRow Label="Description" Help="What it is for, in a sentence."><TextBox Style="{StaticResource Input}" Width="280" MaxLength="200" Text="{Binding EditDescription, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Preset description"/></c:SettingRow>
+                                    <c:SettingRow Label="Field"><c:Dropdown Width="180" Choices="{Binding DataContext.FieldChoices, ElementName=Root}" Value="{Binding EditField, Mode=TwoWay}"/></c:SettingRow>
+                                    <c:SettingRow Label="Pattern"><c:Dropdown Width="180" Choices="{Binding DataContext.PatternChoices, ElementName=Root}" Value="{Binding EditPattern, Mode=TwoWay}"/></c:SettingRow>
+                                    <c:SettingRow Label="Pattern size"><c:Segmented Choices="XS|S|M|L|XL" Value="{Binding EditSize, Mode=TwoWay}"/></c:SettingRow>
+                                    <c:SettingRow Label="Pattern width"><c:NumberBox Min="1" Max="9" Step="1" Value="{Binding EditWidth, Mode=TwoWay}"/></c:SettingRow>
+                                    <c:SettingRow Label="Time limit (minutes)"><c:NumberBox Min="1" Max="999" Step="1" Value="{Binding EditMinutes, Mode=TwoWay}"/></c:SettingRow>
+                                    <c:SettingRow Label="Bag full at (%)"><c:NumberBox Min="0" Max="100" Step="5" Value="{Binding EditBag, Mode=TwoWay}"/></c:SettingRow>
+                                    <c:SettingRow Label="Return to hive by" Help="Walk is recommended."><c:Segmented Choices="Walk|Reset" Value="{Binding EditReturn, Mode=TwoWay}"/></c:SettingRow>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                        <Button Style="{StaticResource Small}" Content="Cancel" Command="{Binding DataContext.CancelEditCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                                        <Button Style="{StaticResource Btn.Gold}" Height="30" Margin="6,0,0,0" Command="{Binding DataContext.SaveEditCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ic}" Text="&#xE74E;"/><TextBlock Text="Save preset"/></StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                    <TextBlock Text="Only this slot changes. Your current settings stay as they are until you apply the preset." Style="{StaticResource T.Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Border>
+                    </StackPanel>
+                </c:PresetCard>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <ItemsControl x:Name="BuiltInList" ItemsSource="{Binding BuiltIn}" ItemTemplate="{StaticResource CardTemplate}" Focusable="False"/>
+        <DockPanel Margin="2,8,0,6">
+            <TextBlock Text="Your presets" Style="{StaticResource GroupHead}" Margin="0"/>
+            <TextBlock Text="  ·  three free slots for your own gathering setups" Style="{StaticResource T.Muted}" FontSize="11" VerticalAlignment="Center"/>
+        </DockPanel>
+        <ItemsControl x:Name="CustomList" ItemsSource="{Binding Custom}" ItemTemplate="{StaticResource CardTemplate}" Focusable="False"/>
+    </StackPanel>
+</UserControl>

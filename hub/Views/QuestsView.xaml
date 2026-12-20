@@ -1,0 +1,84 @@
+<!-- Quests page. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.QuestsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls">
+    <StackPanel>
+        <StackPanel Margin="0,0,0,24">
+            <TextBlock Text="Quests" Style="{StaticResource T.PageTitle}"/>
+            <TextBlock Text="Which quest givers the macro follows, and how far each quest is." Style="{StaticResource T.Muted}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="All quests" Style="{StaticResource T.CardTitle}" Margin="0,0,0,6"/>
+                <c:SettingRow Label="Gather time in quest fields (minutes)"><c:NumberBox Min="1" Max="60" Step="1" Value="{c:Setting Quests, QuestGatherMins}"/></c:SettingRow>
+                <c:SettingRow Label="Return from quest fields by"><c:Segmented Choices="Walk|Reset" Value="{c:Setting Quests, QuestGatherReturnBy}"/></c:SettingRow>
+                <c:SettingRow Label="Use the Boost page for quest fields"><CheckBox Style="{StaticResource Toggle}" IsChecked="{c:Setting Quests, QuestBoostCheck, Toggle=True}"/></c:SettingRow>
+            </StackPanel>
+        </Border>
+        <DockPanel Margin="0,8,0,10">
+            <TextBlock DockPanel.Dock="Right" Text="Switch on the ones you want the macro to follow." Style="{StaticResource T.Muted}" VerticalAlignment="Bottom"/>
+            <TextBlock Text="Quest givers" Style="{StaticResource T.Section}"/>
+        </DockPanel>
+        <ItemsControl x:Name="Givers" ItemsSource="{Binding Cards}" Margin="0,0,-12,0" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:ResponsiveGrid Wide="2" Narrow="1" Breakpoint="700"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <!-- every card has the same parts: header, state, progress, footer. Off: dimmed. -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" VerticalAlignment="Center" IsChecked="{Binding On.Value, Converter={StaticResource OnOff}}"/>
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource T.CardTitle}" VerticalAlignment="Center"/>
+                                <Border x:Name="OffChip" CornerRadius="10" Padding="8,1" Margin="10,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" Background="{StaticResource B.TintGray}" Visibility="Collapsed">
+                                    <TextBlock Text="Off" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource B.Muted}"/>
+                                </Border>
+                            </DockPanel>
+                            <!-- footer -->
+                            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource B.Border}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,8,0,0">
+                                <StackPanel>
+                                    <c:SettingRow Label="Allow it to interrupt gathering" Visibility="{Binding HasInterrupt, Converter={StaticResource BoolToVis}}">
+                                        <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding Interrupt.Value, Converter={StaticResource OnOff}}"/>
+                                    </c:SettingRow>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,4" Visibility="{Binding HasInterrupt, Converter={StaticResource NotVis}}" ToolTip="This quest giver's quests are done between gathering trips only.">
+                                        <TextBlock Style="{StaticResource T.Icon}" Text="&#xE72E;" FontSize="11" Foreground="{StaticResource B.Muted}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Interrupting gathering: not available for this giver" Style="{StaticResource T.Muted}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding LastText}" Style="{StaticResource T.Muted}" Margin="0,2,0,0" Visibility="{Binding HasLast, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel x:Name="Body">
+                            <TextBlock Text="Off: the macro skips this quest giver." Style="{StaticResource T.Muted}" Visibility="{Binding IsOn, Converter={StaticResource NotVis}}"/>
+                            <TextBlock Text="{Binding WaitingText}" Style="{StaticResource T.Muted}" Foreground="{StaticResource B.Blue}" TextWrapping="Wrap" Visibility="{Binding Waiting, Converter={StaticResource BoolToVis}}"/>
+                            <StackPanel Visibility="{Binding HasProgress, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource T.Body}" FontWeight="SemiBold"/>
+                                <ProgressBar Style="{StaticResource Progress}" Maximum="{Binding TaskCount}" Value="{Binding DoneCount, Mode=OneWay}" Margin="0,8,0,4"/>
+                                <TextBlock Text="{Binding CountText}" Style="{StaticResource T.Muted}"/>
+                                <ItemsControl ItemsSource="{Binding Tasks}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                <TextBlock x:Name="Mark" Style="{StaticResource T.Icon}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center" Text="&#xE91F;" Foreground="{StaticResource B.Gray}"/>
+                                                <TextBlock Text="{Binding Text}" Style="{StaticResource T.Muted}"/>
+                                            </StackPanel>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Done}" Value="True"><Setter TargetName="Mark" Property="Text" Value="&#xE73E;"/><Setter TargetName="Mark" Property="Foreground" Value="{StaticResource B.Green}"/></DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsOn}" Value="False">
+                            <Setter TargetName="OffChip" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Body" Property="Opacity" Value="0.7"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

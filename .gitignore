@@ -1,0 +1,34 @@
+# Waggle Hub: keep each user's own settings, logs and private data out of the repository.
+# Every file listed here is created again with default values the first time Waggle Hub runs.
+
+# Your settings (the engine's wh_config.ini holds your Discord webhook / bot token)
+/launcher.ini
+/engine/settings/*
+
+# Logs, reports and debug pictures
+/automation/*.log
+/automation/report_preview.png
+/engine/settings/debug_shots/
+
+# Backups made while working on Waggle Hub
+/automation/*backup*
+*.bak
+*.old
+
+# Shortcuts point to one PC's folder
+*.lnk
+
+# Windows / editors
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+
+# Hub program build output (the finished program is copied to app\ by hub\build.ps1 and committed)
+/hub/bin/
+/hub/obj/
+/app/test.log
+
+# Release output (scripts\release\Build-PublicRelease.ps1) and the exported public repository
+/releases/

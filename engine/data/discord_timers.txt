@@ -1,0 +1,39 @@
+; In-game timers the Discord ?timers command shows and changes.
+; group <tab> setting name (Last<name> holds the time it was done) <tab> shown name <tab> cooldown in seconds <tab> names a player may type (regular expression)
+mobs	BugrunLadybugs	Ladybugs	330	i)^ladybug(s)?
+mobs	BugrunRhinoBeetles	Rhino Beetles	330	i)^(rhino|beetle|rhinobeetle)(s)?
+mobs	BugrunMantis	Mantis	1230	i)^mantis(es)?
+mobs	BugrunScorpions	Scorpions	1230	i)^scorpion(s)?
+mobs	BugrunSpider	Spider	1830	i)^spider(s)?
+mobs	BugrunWerewolf	Werewolf	1830	i)^(werewolf|werewolves)
+mobs	KingBeetle	King Beetle	86400	i)^king(beetle)?
+mobs	TunnelBear	Tunnel Bear	172800	i)^tunnel(bear)?
+mobs	Commando	Commando	1800	i)^commando(chick)?
+mobs	CocoCrab	Coco Crab	129600	i)^(coco(nut)?)?crab
+mobs	StumpSnail	Stump Snail	345600	i)^(stump|snail|stumpsnail)
+machines	Clock	Wealth Clock	3600	i)^(wealth|clock|wealthclock)
+machines	HoneyDis	Honey Dispenser	3600	i)^honey(dis(penser)?)?$
+machines	TreatDis	Treat Dispenser	3600	i)^treat
+machines	AntPass	Ant Pass	7200	i)^ant(pass)?
+machines	BlueberryDis	Blueberry Dispenser	14400	i)^blueberry
+machines	StrawberryDis	Strawberry Dispenser	14400	i)^strawberry
+machines	Honeystorm	Honeystorm	14400	i)^honeystorm
+machines	CoconutDis	Coconut Dispenser	14400	i)^coco(nut)?(?!crab)
+machines	GlueDis	Glue Dispenser	79200	i)^glue
+machines	RoyalJellyDis	Royal Jelly Dispenser	79200	i)^(rj|royaljelly)
+machines	RoboPass	Robo Pass	79200	i)^robo(pass)?
+machines	StickerPrinter	Sticker Printer	3600	i)^sticker(printer)?
+machines	NormalMemoryMatch	Normal Memory Match	7200	i)^normal(mm|memorymatch)?
+machines	MegaMemoryMatch	Mega Memory Match	14400	i)^mega(mm|memorymatch)?
+machines	NightMemoryMatch	Night Memory Match	28800	i)^night(mm|memorymatch)?
+machines	ExtremeMemoryMatch	Extreme Memory Match	28800	i)^extreme(mm|memorymatch)?
+beesmas	Wreath	Honey Wreath	1800	i)^(honey)?wreath
+beesmas	Stockings	Stockings	3600	i)^stocking(s)?
+beesmas	Feast	Beesmas Feast	5400	i)^(beesmas)?feast
+beesmas	Gingerbread	Gingerbread House	7200	i)^ginger(bread)?(house)?
+beesmas	SnowMachine	Snow Machine	7200	i)^(snowmachine|snowstorm)
+beesmas	Candles	Candles	14400	i)^candle(s)?
+beesmas	Samovar	Samovar	21600	i)^samovar
+beesmas	LidArt	Lid Art	28800	i)^lid(art)?
+beesmas	GummyBeacon	Gummy Beacon	28800	i)^(gummy)?beacon
+beesmas	WinterMemoryMatch	Winter Memory Match	14400	i)^winter(mm|memorymatch)?

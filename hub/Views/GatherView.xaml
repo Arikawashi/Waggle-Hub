@@ -1,0 +1,228 @@
+<!-- Gather page: your fields first, then presets and profiles, pattern results and each field in detail. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.GatherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls"
+             xmlns:v="clr-namespace:WaggleHub.Views">
+    <UserControl.Resources>
+        <Style x:Key="TH" TargetType="TextBlock" BasedOn="{StaticResource T.Muted}"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="8,5"/></Style>
+        <Style x:Key="TD" TargetType="TextBlock" BasedOn="{StaticResource T.Body}"><Setter Property="Margin" Value="8,5"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+        <Style x:Key="IconText" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}"><Setter Property="Margin" Value="0,0,8,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+        <Style x:Key="CardIcon" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}"><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="{StaticResource B.Muted}"/><Setter Property="Margin" Value="0,1,8,0"/><Setter Property="VerticalAlignment" Value="Top"/></Style>
+        <Style x:Key="Cell" TargetType="FrameworkElement"><Setter Property="Margin" Value="0,4,20,4"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Left"/></Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <StackPanel Margin="0,0,0,24">
+            <TextBlock Text="Gather" Style="{StaticResource T.PageTitle}"/>
+            <TextBlock Text="Up to three fields, gathered in order. Field 1 is always used." Style="{StaticResource T.Muted}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- the three fields at a glance -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource CardIcon}" Text="&#xE8FD;"/>
+                    <StackPanel><TextBlock Text="Your fields" Style="{StaticResource T.CardTitle}"/><TextBlock Text="Gathered in this order, then back to field 1. Choose None to skip a field." Style="{StaticResource T.Muted}"/></StackPanel>
+                </DockPanel>
+                <Grid x:Name="Overview" Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                    <TextBlock Grid.Column="1" Text="Field" Style="{StaticResource T.Label}" Margin="0,4,20,4"/>
+                    <TextBlock Grid.Column="2" Text="Minutes" Style="{StaticResource T.Label}" Margin="0,4,20,4"/>
+                    <TextBlock Grid.Column="3" Text="Bag full at (%)" Style="{StaticResource T.Label}" Margin="0,4,20,4"/>
+                    <TextBlock Grid.Column="4" Text="Return by" Style="{StaticResource T.Label}" Margin="0,4,20,4"/>
+                    <TextBlock Grid.Row="1" Text="1" Style="{StaticResource T.Muted}" Margin="0,4,20,4" VerticalAlignment="Center"/>
+                    <c:Dropdown Grid.Row="1" Grid.Column="1" Width="170" Margin="0,4,20,4" HorizontalAlignment="Left" Choices="{Binding Fields[0].NameChoices}" Value="{Binding Fields[0].Name.Value, Mode=TwoWay}"/>
+                    <c:NumberBox Grid.Row="1" Grid.Column="2" Margin="0,4,20,4" HorizontalAlignment="Left" Min="1" Max="999" Step="1" Value="{Binding Fields[0].Mins.Value, Mode=TwoWay}"/>
+                    <c:NumberBox Grid.Row="1" Grid.Column="3" Margin="0,4,20,4" HorizontalAlignment="Left" Min="0" Max="100" Step="5" Value="{Binding Fields[0].Pack.Value, Mode=TwoWay}"/>
+                    <c:Segmented Grid.Row="1" Grid.Column="4" Margin="0,4,20,4" HorizontalAlignment="Left" Choices="Walk|Reset" Value="{Binding Fields[0].Return.Value, Mode=TwoWay}"/>
+                    <TextBlock Grid.Row="2" Text="2" Style="{StaticResource T.Muted}" Margin="0,4,20,4" VerticalAlignment="Center"/>
+                    <c:Dropdown Grid.Row="2" Grid.Column="1" Width="170" Margin="0,4,20,4" HorizontalAlignment="Left" Choices="{Binding Fields[1].NameChoices}" Value="{Binding Fields[1].Name.Value, Mode=TwoWay}"/>
+                    <c:NumberBox Grid.Row="2" Grid.Column="2" Margin="0,4,20,4" HorizontalAlignment="Left" Opacity="{Binding Fields[1].Dim}" Min="1" Max="999" Step="1" Value="{Binding Fields[1].Mins.Value, Mode=TwoWay}"/>
+                    <c:NumberBox Grid.Row="2" Grid.Column="3" Margin="0,4,20,4" HorizontalAlignment="Left" Opacity="{Binding Fields[1].Dim}" Min="0" Max="100" Step="5" Value="{Binding Fields[1].Pack.Value, Mode=TwoWay}"/>
+                    <c:Segmented Grid.Row="2" Grid.Column="4" Margin="0,4,20,4" HorizontalAlignment="Left" Opacity="{Binding Fields[1].Dim}" Choices="Walk|Reset" Value="{Binding Fields[1].Return.Value, Mode=TwoWay}"/>
+                    <TextBlock Grid.Row="3" Text="3" Style="{StaticResource T.Muted}" Margin="0,4,20,4" VerticalAlignment="Center"/>
+                    <c:Dropdown Grid.Row="3" Grid.Column="1" Width="170" Margin="0,4,20,4" HorizontalAlignment="Left" Choices="{Binding Fields[2].NameChoices}" Value="{Binding Fields[2].Name.Value, Mode=TwoWay}"/>
+                    <c:NumberBox Grid.Row="3" Grid.Column="2" Margin="0,4,20,4" HorizontalAlignment="Left" Opacity="{Binding Fields[2].Dim}" Min="1" Max="999" Step="1" Value="{Binding Fields[2].Mins.Value, Mode=TwoWay}"/>
+                    <c:NumberBox Grid.Row="3" Grid.Column="3" Margin="0,4,20,4" HorizontalAlignment="Left" Opacity="{Binding Fields[2].Dim}" Min="0" Max="100" Step="5" Value="{Binding Fields[2].Pack.Value, Mode=TwoWay}"/>
+                    <c:Segmented Grid.Row="3" Grid.Column="4" Margin="0,4,20,4" HorizontalAlignment="Left" Opacity="{Binding Fields[2].Dim}" Choices="Walk|Reset" Value="{Binding Fields[2].Return.Value, Mode=TwoWay}"/>
+                </Grid>
+                <TextBlock Text="{Binding RotationText}" Style="{StaticResource T.Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <!-- presets -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource CardIcon}" Text="&#xE8F1;"/>
+                    <StackPanel><TextBlock Text="Presets" Style="{StaticResource T.CardTitle}"/><TextBlock Text="Apply a whole gathering setup in one click, or keep your own in the three free slots. Nothing changes until you save." Style="{StaticResource T.Muted}" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel>
+                <v:PresetsPanel x:Name="Presets" DataContext="{Binding PresetCards}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- profiles -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource CardIcon}" Text="&#xE77B;"/>
+                    <StackPanel><TextBlock Text="Your profiles" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="Save your whole setup under a name and load it again later. Discord details, links, hotkeys, hive slot and movement speed are never included." Style="{StaticResource T.Muted}" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel>
+                <c:SettingRow Label="New profile" Help="Type a name, then save.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="ProfileName" Style="{StaticResource Input}" Width="200" MaxLength="60" AutomationProperties.Name="New profile name" Text="{Binding NewProfileName, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding SaveProfileCommand}"/></TextBox.InputBindings>
+                        </TextBox>
+                        <Button Style="{StaticResource Btn.Secondary}" Margin="8,0,0,0" Command="{Binding SaveProfileCommand}" ToolTip="Saves the setup as you see it now, unsaved changes included. Works while the macro runs.">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE74E;"/><TextBlock Text="Save as profile"/></StackPanel>
+                        </Button>
+                    </StackPanel>
+                </c:SettingRow>
+                <TextBlock Text="No profiles yet. Set things up the way you like, then save them here under a name." Style="{StaticResource T.Muted}" TextWrapping="Wrap" Margin="0,8,0,2"
+                           Visibility="{Binding HasProfiles, Converter={StaticResource NotVis}}"/>
+                <ItemsControl x:Name="ProfileList" ItemsSource="{Binding ProfileRows}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <c:SettingRow Label="{Binding Name}" Help="{Binding Help}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource Btn.Secondary}" Margin="6,0,0,0" ToolTip="Load as unsaved changes" AutomationProperties.Name="{Binding Name, StringFormat=Load as unsaved changes {0}}"
+                                            Command="{Binding DataContext.LoadProfileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Name}">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE896;"/><TextBlock Text="Load"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource Btn.Ghost}" Margin="6,0,0,0" ToolTip="Rename" AutomationProperties.Name="{Binding Name, StringFormat=Rename {0}}"
+                                            Command="{Binding DataContext.RenameProfileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Name}"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8AC;"/></Button>
+                                    <Button Style="{StaticResource Btn.Ghost}" Margin="6,0,0,0" ToolTip="Duplicate" AutomationProperties.Name="{Binding Name, StringFormat=Duplicate {0}}"
+                                            Command="{Binding DataContext.CopyProfileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Name}"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8C8;"/></Button>
+                                    <Button Style="{StaticResource Btn.Ghost}" Margin="6,0,0,0" ToolTip="Delete (to the Recycle Bin)" AutomationProperties.Name="{Binding Name, StringFormat=Delete (to the Recycle Bin) {0}}"
+                                            Command="{Binding DataContext.DeleteProfileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Name}"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE74D;"/></Button>
+                                </StackPanel>
+                            </c:SettingRow>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- pattern results and the pattern trial -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Content="&#xE72C;" ToolTip="Count again" VerticalAlignment="Center" Command="{Binding StatsCommand}"/>
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource CardIcon}" Text="&#xE9D2;"/>
+                    <StackPanel><TextBlock Text="Pattern results" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="Honey per hour for each pattern you have run, counting the whole trip: gathering, walking home, converting and walking back." Style="{StaticResource T.Muted}" TextWrapping="Wrap"/></StackPanel>
+                </DockPanel>
+                <TextBlock Text="No results yet. They appear after a few full trips with the honey history running (it started 2026-12-16)." Style="{StaticResource T.Muted}" TextWrapping="Wrap"
+                           Visibility="{Binding HasStats, Converter={StaticResource NotVis}}"/>
+                <StackPanel Visibility="{Binding HasStats, Converter={StaticResource BoolToVis}}">
+                    <Border BorderBrush="{StaticResource B.Border}" BorderThickness="0,0,0,1" Background="{StaticResource B.Elevated}">
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="0.5*"/><ColumnDefinition Width="0.5*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="0.8*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Field" Style="{StaticResource TH}"/><TextBlock Grid.Column="1" Text="Pattern" Style="{StaticResource TH}"/><TextBlock Grid.Column="2" Text="Size" Style="{StaticResource TH}"/>
+                            <TextBlock Grid.Column="3" Text="Trips" Style="{StaticResource TH}"/><TextBlock Grid.Column="4" Text="Honey / hour" Style="{StaticResource TH}"/><TextBlock Grid.Column="5" Text="Trip length" Style="{StaticResource TH}"/></Grid>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding StatRows}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource B.Border}" BorderThickness="0,0,0,1">
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="0.5*"/><ColumnDefinition Width="0.5*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="0.8*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Field}" Style="{StaticResource TD}"/><TextBlock Grid.Column="1" Text="{Binding Pattern}" Style="{StaticResource TD}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Size}" Style="{StaticResource TD}"/><TextBlock Grid.Column="3" Text="{Binding Trips}" Style="{StaticResource TD}"/>
+                                        <TextBlock x:Name="PH" Grid.Column="4" Text="{Binding PerHour}" Style="{StaticResource TD}"/><TextBlock Grid.Column="5" Text="{Binding Length}" Style="{StaticResource TD}"/>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers><DataTrigger Binding="{Binding Best}" Value="True"><Setter TargetName="PH" Property="FontWeight" Value="SemiBold"/><Setter TargetName="PH" Property="ToolTip" Value="Best so far"/></DataTrigger></DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource Btn.Secondary}" HorizontalAlignment="Left" Margin="0,10,0,0" Height="30" Command="{Binding UseBestCommand}" Visibility="{Binding HasBest, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE73E;"/><TextBlock Text="{Binding BestText}"/></StackPanel>
+                    </Button>
+                    <TextBlock Text="Fewer than 5 trips is too few to compare fairly: honey per trip varies a lot." Style="{StaticResource T.Muted}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding FewTrips, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+                <StackPanel Margin="0,16,0,0">
+                    <TextBlock Text="Try patterns on field 1" Style="{StaticResource T.Section}"/>
+                    <TextBlock Text="Pick two or more. The macro uses them in turn, one per trip, so each gets the same hours and buffs. Save, then start the macro." Style="{StaticResource T.Muted}" TextWrapping="Wrap"/>
+                    <ItemsControl x:Name="Trial" ItemsSource="{Binding TrialChips}" Focusable="False">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate><DataTemplate><CheckBox Style="{StaticResource Chip}" Content="{Binding Pattern}" IsChecked="{Binding On}"/></DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="Trips per pattern  " Style="{StaticResource T.Label}" VerticalAlignment="Center"/>
+                        <c:NumberBox Min="1" Max="50" Step="1" Value="{c:Setting Gather, WaggleTrialTrips}"/>
+                        <Button Style="{StaticResource Btn.Ghost}" Content="Stop trial" Height="28" Margin="16,0,0,0" Command="{Binding StopTrialCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding TrialText}" Style="{StaticResource T.Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <c:TabStrip x:Name="Tabs" Tabs="Field 1=1|Field 2=2|Field 3=3" Selected="{Binding Tab, Mode=TwoWay}"/>
+
+        <!-- the chosen field -->
+        <StackPanel x:Name="FieldPanel" DataContext="{Binding Current}">
+            <c:TwoColumn Breakpoint="760" LeftStar="1.35" RightStar="1">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource T.CardTitle}"/>
+                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource T.Muted}" Margin="0,0,0,6"/>
+                            <c:SettingRow Label="Field"><c:Dropdown x:Name="FieldName" Width="180" Choices="{Binding NameChoices}" Value="{Binding Name.Value, Mode=TwoWay}"/></c:SettingRow>
+                            <StackPanel IsEnabled="{Binding IsOn}">
+                                <c:SettingRow Label="Recommended setup" Help="Loads the engine's tuned pattern, size and limits for this field.">
+                                    <Button Style="{StaticResource Btn.Secondary}" Height="30" Command="{Binding DataContext.RecommendedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding N, StringFormat={}{0}}">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE734;"/><TextBlock Text="Use recommended setup"/></StackPanel>
+                                    </Button>
+                                </c:SettingRow>
+                                <c:SettingRow Label="Pattern"><c:Dropdown x:Name="Pattern" Width="180" Choices="{Binding DataContext.PatternChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{Binding Pattern.Value, Mode=TwoWay}"/></c:SettingRow>
+                                <c:SettingRow Label="Pattern size"><c:Segmented Choices="XS|S|M|L|XL" Value="{Binding Size.Value, Mode=TwoWay}"/></c:SettingRow>
+                                <c:SettingRow Label="Pattern width" Help="How many times the pattern repeats sideways."><c:NumberBox Min="1" Max="9" Step="1" Value="{Binding Reps.Value, Mode=TwoWay}"/></c:SettingRow>
+                                <c:SettingRow Label="Time limit (minutes)" Help="Leave the field after this long..."><c:NumberBox Min="1" Max="999" Step="1" Value="{Binding Mins.Value, Mode=TwoWay}"/></c:SettingRow>
+                                <c:SettingRow Label="Bag full at" Help="...or when the bag is this full."><c:SliderBox Minimum="0" Maximum="100" Step="5" Suffix="%" SliderWidth="150" Value="{Binding Pack.Value, Mode=TwoWay}"/></c:SettingRow>
+                                <c:SettingRow Label="Return to hive by"><c:Segmented x:Name="Return" Choices="Walk|Reset" Value="{Binding Return.Value, Mode=TwoWay}"/></c:SettingRow>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel>
+                    <Border Style="{StaticResource Card}" IsEnabled="{Binding IsOn}">
+                        <StackPanel>
+                            <TextBlock Text="Pattern preview" Style="{StaticResource T.CardTitle}"/>
+                            <TextBlock Text="Sketch of the pattern and sprinkler spot, not to scale." Style="{StaticResource T.Muted}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                            <c:FieldPreview x:Name="Preview" HorizontalAlignment="Center" Margin="0,6,0,0" Panel="{Binding}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </c:TwoColumn>
+            <Expander Style="{StaticResource InlineExpander}" Header="Advanced settings: movement, camera, sprinkler">
+                <c:TwoColumn Breakpoint="760">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}" IsEnabled="{Binding IsOn}">
+                            <StackPanel>
+                                <TextBlock Text="Movement and camera" Style="{StaticResource T.CardTitle}" Margin="0,0,0,6"/>
+                                <c:SettingRow Label="Drift compensation" Help="Corrects slow drift away from the field centre."><CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding Drift.Value, Converter={StaticResource OnOff}}"/></c:SettingRow>
+                                <c:SettingRow Label="Shift-lock while gathering"><CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding Shift.Value, Converter={StaticResource OnOff}}"/></c:SettingRow>
+                                <c:SettingRow Label="Invert front / back"><CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding InvFB.Value, Converter={StaticResource OnOff}}"/></c:SettingRow>
+                                <c:SettingRow Label="Invert left / right"><CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding InvLR.Value, Converter={StaticResource OnOff}}"/></c:SettingRow>
+                                <c:SettingRow Label="Rotate camera"><c:Segmented Choices="None|Left|Right" Value="{Binding RotDir.Value, Mode=TwoWay}"/></c:SettingRow>
+                                <c:SettingRow Label="Rotation steps"><c:NumberBox Min="1" Max="4" Step="1" Value="{Binding RotTimes.Value, Mode=TwoWay}"/></c:SettingRow>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}" IsEnabled="{Binding IsOn}">
+                            <StackPanel>
+                                <TextBlock Text="Sprinkler" Style="{StaticResource T.CardTitle}" Margin="0,0,0,6"/>
+                                <c:SettingRow Label="Start location" Help="Where the sprinkler goes, seen from above." Stacked="True">
+                                    <c:CellPicker x:Name="Sprinkler" Columns="3" Width="216" Choices="Upper Left|Upper|Upper Right|Left|Center|Right|Lower Left|Lower|Lower Right" Value="{Binding SprLoc.Value, Mode=TwoWay}"/>
+                                </c:SettingRow>
+                                <c:SettingRow Label="Distance from edge"><c:NumberBox Min="1" Max="10" Step="1" Value="{Binding SprDist.Value, Mode=TwoWay}"/></c:SettingRow>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </c:TwoColumn>
+            </Expander>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,37 @@
+<!-- The shared controls on one card (the Boost page's Sticker stack settings). Used by the self-test; becomes part of Boost when that page moves over. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.ControlsGallery"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls"
+             Width="560" Background="{StaticResource B.Bg}">
+    <StackPanel Margin="16">
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Sticker stack" Style="{StaticResource T.CardTitle}"/>
+                <TextBlock Text="Shared controls, bound to settings" Style="{StaticResource T.Muted}" Margin="0,0,0,6"/>
+                <c:SettingRow Label="Sticker stack">
+                    <CheckBox x:Name="Toggle" Style="{StaticResource Toggle}" IsChecked="{c:Setting Boost, StickerStackCheck, Toggle=True}"/>
+                </c:SettingRow>
+                <c:SettingRow Label="Use">
+                    <c:Dropdown x:Name="Use" Width="170" Choices="Tickets|Sticker|Sticker+Tickets" Value="{c:Setting Boost, StickerStackItem}"/>
+                </c:SettingRow>
+                <c:SettingRow Label="Also use" Stacked="True">
+                    <WrapPanel>
+                        <CheckBox x:Name="Chip" Style="{StaticResource Chip}" Content="Hive skins" IsChecked="{c:Setting Boost, StickerStackHive, Toggle=True}"/>
+                        <CheckBox Style="{StaticResource Chip}" Content="Cub skins" IsChecked="{c:Setting Boost, StickerStackCub, Toggle=True}"/>
+                        <CheckBox Style="{StaticResource Chip}" Content="Vouchers" IsChecked="{c:Setting Boost, StickerStackVoucher, Toggle=True}"/>
+                    </WrapPanel>
+                </c:SettingRow>
+                <c:SettingRow Label="Timing">
+                    <c:Segmented x:Name="Timing" Choices="Detect=0|Timer=1" Value="{c:Setting Boost, StickerStackMode}"/>
+                </c:SettingRow>
+                <c:SettingRow Label="Timer (seconds)" Help="Same setting as the box below: both always show the same value.">
+                    <c:NumberBox x:Name="Timer" Min="900" Max="86400" Step="60" BoxWidth="70" Value="{c:Setting Boost, StickerStackTimer}"/>
+                </c:SettingRow>
+                <c:SettingRow Label="Timer (second copy)">
+                    <c:NumberBox x:Name="Timer2" Min="900" Max="86400" Step="60" BoxWidth="70" Value="{c:Setting Boost, StickerStackTimer}"/>
+                </c:SettingRow>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

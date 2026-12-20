@@ -1,0 +1,59 @@
+# Waggle Hub Public Edition: the corresponding source published next to every release (GPL-3.0), and the content of
+# the public repository. Patterns as in public-files.txt. Everything needed to rebuild the player release:
+# the hub program's source and build, the launcher, the shared theme, the version file and the release scripts.
+# The engine is source already (it ships as AutoHotkey scripts), so it is listed too.
+
+LICENSE
+THIRD_PARTY_NOTICES.md
+TRADEMARKS.md
+.gitignore
+assets/icon.ico
+assets/icon.png
+config/version.json
+config/README.md
+
+# the hub program (C# and WPF)
+hub/*.cs
+hub/*.xaml
+hub/*.csproj
+hub/app.manifest
+hub/build.ps1
+hub/README.md
+hub/Controls/*
+hub/Infrastructure/*
+hub/Properties/*
+hub/Services/*
+hub/ViewModels/*
+hub/Views/*
+hub/Themes/*
+
+# the launcher (Waggle Hub.exe)
+Waggle Hub.exe
+launcher/*
+
+# release and validation scripts
+scripts/release/*
+scripts/validation/*
+
+# documents
+docs/public/*
+docs/developer/ARCHITECTURE.md
+docs/developer/ENGINE_GUIDE.md
+docs/developer/LAUNCHER_SPEC.md
+docs/developer/WAGGLE_CHANGES.md
+# (docs/developer/RELEASING.md describes the private repository: it stays private)
+
+# the engine
+engine/LICENSE.md
+engine/README.md
+engine/.gitattributes
+engine/core/*.ahk
+engine/services/*.ahk
+engine/lib/*
+engine/navigation/*
+engine/assets/*
+engine/data/*
+engine/runtime/*.exe
+engine/tools/Calibrate.ahk
+engine/tools/PathRecorder.ahk
+engine/tools/PictureCheck.ahk

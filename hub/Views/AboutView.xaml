@@ -1,0 +1,183 @@
+<!-- About page. Copyright (C) Arikawashi. GPL-3.0. -->
+<UserControl x:Class="WaggleHub.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WaggleHub.Controls">
+    <UserControl.Resources>
+        <Style x:Key="Tick" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}">
+            <Setter Property="FontSize" Value="11"/><Setter Property="Margin" Value="2,3,10,0"/><Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Text" Value="&#xE73E;"/><Setter Property="Foreground" Value="{StaticResource B.Green}"/>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <StackPanel Margin="0,0,0,24">
+            <TextBlock Text="About" Style="{StaticResource T.PageTitle}"/>
+            <TextBlock Text="Version, release notes, help, licence and credits." Style="{StaticResource T.Muted}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- identity: logo, name, version, creator links, facts -->
+        <Border Style="{StaticResource Card}" Padding="24,22">
+            <StackPanel>
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="96" Height="96" CornerRadius="22" Background="{StaticResource B.Elevated}" Margin="0,0,22,0" VerticalAlignment="Top">
+                        <Image Source="/Assets/icon.png" Width="80" Height="80" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Waggle Hub" Style="{StaticResource T.PageTitle}" FontSize="30"/>
+                            <ContentControl Content="{Binding VersionBadge}" ContentTemplate="{StaticResource PlainBadge}" Margin="12,4,0,0" Focusable="False"/>
+                        </StackPanel>
+                        <TextBlock Text="A Bee Swarm Simulator macro hub: one window to set up, start and watch the macro." Style="{StaticResource T.Muted}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <TextBlock Text="Made by " Style="{StaticResource T.Body}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Arikawashi" Style="{StaticResource T.Body}" FontWeight="SemiBold" Foreground="{StaticResource B.Gold}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ItemsControl ItemsSource="{Binding Links}" Focusable="False">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource Btn.Icon}" Margin="0,0,6,0" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Name}"
+                                                Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                            <Path x:Name="Logo" Data="{Binding PathData}" Stretch="Uniform" Width="16" Height="16" Fill="{StaticResource B.Text}"/>
+                                        </Button>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Name}" Value="Discord"><Setter TargetName="Logo" Property="Fill" Value="#5865F2"/></DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Facts}" Margin="0,16,0,0" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:ResponsiveGrid Wide="4" Narrow="2" Breakpoint="640"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{Binding Label}" Style="{StaticResource T.Label}"/>
+                                <TextBlock Text="{Binding Value}" Style="{StaticResource T.Body}" FontWeight="SemiBold" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+
+
+
+        <!-- latest updates: the three headline features -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Ghost}" Height="28" VerticalAlignment="Center" ToolTip="Opens the release notes"
+                            Command="{Binding OpenFileCommand}" CommandParameter="docs\public\RELEASE_NOTES.md">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A5;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="All changes"/></StackPanel>
+                    </Button>
+                    <StackPanel>
+                        <TextBlock Text="Latest updates" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="{Binding LatestSubtitle}" Style="{StaticResource T.Muted}"/>
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Headlines}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,8,0,4">
+                                <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="18" Background="{StaticResource B.Selected}" Margin="0,0,14,0" VerticalAlignment="Top">
+                                    <TextBlock Style="{StaticResource T.Icon}" Text="{Binding Glyph}" FontSize="16" Foreground="{StaticResource B.Gold}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource T.CardTitle}"/>
+                                    <TextBlock Text="{Binding Text}" Style="{StaticResource T.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+        <!-- public release notes: the newest version's points from docs\public\RELEASE_NOTES.md -->
+        <Border x:Name="ReleaseNotesCard" Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="{Binding ReleaseNotesTitle}" Style="{StaticResource T.CardTitle}" Margin="0,0,0,6"/>
+                <ItemsControl ItemsSource="{Binding ReleaseNotes}" Focusable="False">
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                        <DockPanel Margin="0,3"><TextBlock DockPanel.Dock="Left" Text="•" Style="{StaticResource T.Body}" Foreground="{StaticResource B.Gold}" Margin="0,0,10,0"/><TextBlock Text="{Binding}" Style="{StaticResource T.Body}" TextWrapping="Wrap"/></DockPanel>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <c:TwoColumn Breakpoint="760">
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Documents and links" Style="{StaticResource T.CardTitle}"/>
+                        <TextBlock Text="Files open in Notepad; links open in your browser." Style="{StaticResource T.Muted}" Margin="0,0,0,6"/>
+                        <c:SettingRow Label="Release notes" Help="What changed in each version.">
+                            <Button Style="{StaticResource Btn.Secondary}" MinWidth="96" Command="{Binding OpenFileCommand}" CommandParameter="docs\public\RELEASE_NOTES.md">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A5;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Open"/></StackPanel>
+                            </Button>
+                        </c:SettingRow>
+                        <c:SettingRow Label="User guide" Help="Installing, first start, settings and common problems.">
+                            <Button Style="{StaticResource Btn.Secondary}" MinWidth="96" Command="{Binding OpenFileCommand}" CommandParameter="docs\public\USER_GUIDE.md">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE736;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Open"/></StackPanel>
+                            </Button>
+                        </c:SettingRow>
+                        <c:SettingRow Label="GitHub" Help="Releases, the full source code and newer versions.">
+                            <Button Style="{StaticResource Btn.Secondary}" MinWidth="96" Command="{Binding OpenUrlCommand}" CommandParameter="{Binding RepositoryUrl}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A7;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Open"/></StackPanel>
+                            </Button>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Report a bug" Help="On GitHub. Say what you did, what happened, and attach automation\launcher.log (it holds no passwords or webhooks).">
+                            <Button Style="{StaticResource Btn.Secondary}" MinWidth="96" Command="{Binding OpenUrlCommand}" CommandParameter="{Binding IssuesUrl}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xEBE8;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Report"/></StackPanel>
+                            </Button>
+                        </c:SettingRow>
+                        <ContentControl x:Name="DevRows" Focusable="False"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Licences and credits" Style="{StaticResource T.CardTitle}" Margin="0,0,0,6"/>
+                        <TextBlock Style="{StaticResource T.Body}" TextWrapping="Wrap"
+                                   Text="Waggle Hub and the Waggle Engine are free software under the GNU General Public License v3.0. Your copy includes the full source code. The Waggle Hub name and duck logo are not part of the licence: see TRADEMARKS.md."/>
+                        <ItemsControl ItemsSource="{Binding Credits}" Margin="0,12,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,3,0,3">
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource T.Label}" Width="130" DockPanel.Dock="Left"/>
+                                        <TextBlock Text="{Binding Value}" Style="{StaticResource T.Body}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border BorderBrush="{StaticResource B.Border}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,6,0,0">
+                            <StackPanel>
+                        <c:SettingRow Label="GNU GPL v3.0" Help="The full licence text.">
+                            <Button Style="{StaticResource Btn.Secondary}" MinWidth="96" Command="{Binding OpenFileCommand}" CommandParameter="LICENSE">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A5;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Open"/></StackPanel>
+                            </Button>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Third-party notices" Help="Other people's work included in Waggle Hub, and its licences.">
+                            <Button Style="{StaticResource Btn.Secondary}" MinWidth="96" Command="{Binding OpenFileCommand}" CommandParameter="THIRD_PARTY_NOTICES.md">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A5;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Open"/></StackPanel>
+                            </Button>
+                        </c:SettingRow>
+                        <c:SettingRow Label="Name and logo" Help="The Waggle Hub name and duck logo are not covered by the GPL.">
+                            <Button Style="{StaticResource Btn.Secondary}" MinWidth="96" Command="{Binding OpenFileCommand}" CommandParameter="TRADEMARKS.md">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A5;" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Open"/></StackPanel>
+                            </Button>
+                        </c:SettingRow>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </c:TwoColumn>
+
+        <!-- Developer Edition only (Views\Developer\AboutDeveloper*.xaml, not compiled into the Public Edition) -->
+        <ContentControl x:Name="DevSections" Focusable="False"/>
+    </StackPanel>
+</UserControl>
