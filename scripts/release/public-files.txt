@@ -15,6 +15,7 @@ assets/icon.png
 # public documents (WAGGLE_CHANGES.md is the GPL record of what changed in the engine)
 docs/public/RELEASE_NOTES.md
 docs/public/USER_GUIDE.md
+docs/public/images/*
 docs/developer/WAGGLE_CHANGES.md
 
 # Waggle Engine (AutoHotkey v2: these scripts are its source and its program)
