@@ -1,5 +1,7 @@
 <!-- This README is the one in the public release and the public repository, where it sits at the top folder: its links are written for that place. -->
-# Waggle Hub
+<p align="center"><img src="assets/icon.png" alt="Waggle Hub logo" width="160"></p>
+
+<h1 align="center">Waggle Hub</h1>
 
 A macro app for **Bee Swarm Simulator** on Roblox, for Windows, by Arikawashi.
 Pick your field and settings, press **Start**, and Waggle Hub gathers, converts and recovers by itself.
